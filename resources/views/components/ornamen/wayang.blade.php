@@ -1,5 +1,5 @@
 @props([
-    'class' => 'w-full h-auto',
+    'class' => 'w-auto max-w-full',
     'cermin' => false,
 ])
 
