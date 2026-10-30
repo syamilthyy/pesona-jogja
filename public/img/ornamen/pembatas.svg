@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 24" width="300" height="24" fill="none">
+    <!-- Garis pembatas geometris dengan ornamen tengah (placeholder) -->
+    <line x1="0" y1="12" x2="130" y2="12" stroke="#8C6B2A" stroke-width="1" />
+    <line x1="170" y1="12" x2="300" y2="12" stroke="#8C6B2A" stroke-width="1" />
+    <!-- Intan geometris tengah -->
+    <polygon points="150,4 160,12 150,20 140,12" stroke="#D4A84A" stroke-width="1.2" fill="#1A1614" />
+    <circle cx="150" cy="12" r="2.5" fill="#D4A84A" />
+    <circle cx="132" cy="12" r="1.5" fill="#8C6B2A" />
+    <circle cx="168" cy="12" r="1.5" fill="#8C6B2A" />
+</svg>

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" width="200" height="160" fill="none">
+    <!-- Siluet geometris sederhana Gapura/Regol (placeholder) -->
+    <!-- Pilar kiri dan kanan -->
+    <rect x="20" y="40" width="16" height="110" stroke="#D4A84A" stroke-width="1.5" />
+    <rect x="164" y="40" width="16" height="110" stroke="#D4A84A" stroke-width="1.5" />
+    <!-- Pondasi -->
+    <rect x="10" y="146" width="36" height="8" stroke="#D4A84A" stroke-width="1.5" />
+    <rect x="154" y="146" width="36" height="8" stroke="#D4A84A" stroke-width="1.5" />
+    <!-- Lengkung / Atap Gapura -->
+    <path d="M20 40 L36 40 L36 30 L50 30 L50 20 L100 8 L150 20 L150 30 L164 30 L164 40 Z" stroke="#D4A84A" stroke-width="1.5" />
+    <path d="M36 60 Q100 30 164 60" stroke="#D4A84A" stroke-width="1.5" />
+    <!-- Puncak geometris -->
+    <polygon points="100,2 96,8 104,8" stroke="#D4A84A" stroke-width="1.5" />
+</svg>

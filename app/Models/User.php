@@ -21,7 +21,54 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
+        'phone',
     ];
+
+    /**
+     * Helper methods untuk pengecekan role
+     */
+    public function isPembeli(): bool
+    {
+        return $this->role === 'pembeli';
+    }
+
+    public function isPenjual(): bool
+    {
+        return $this->role === 'penjual';
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    public function isSuperAdmin(): bool
+    {
+        return $this->role === 'super_admin';
+    }
+
+    public function hasRole(string|array $roles): bool
+    {
+        if (is_array($roles)) {
+            return in_array($this->role, $roles, true);
+        }
+
+        return $this->role === $roles;
+    }
+
+    /**
+     * Label role untuk tampilan badge antarmuka
+     */
+    public function getRoleLabelAttribute(): string
+    {
+        return match ($this->role) {
+            'penjual' => 'Penjual',
+            'admin' => 'Admin Daerah',
+            'super_admin' => 'Super Admin',
+            default => 'Pembeli',
+        };
+    }
 
     /**
      * The attributes that should be hidden for serialization.
