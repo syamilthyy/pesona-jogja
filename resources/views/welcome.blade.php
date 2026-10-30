@@ -1,26 +1,26 @@
 <x-layouts.app title="Beranda">
-    <!-- Hero Section -->
-    <section class="relative py-16 sm:py-20 lg:py-24 overflow-hidden border-b border-line">
+    <!-- Hero Section (Wayang menempel tepi kiri & kanan, Tugu megah di tengah) -->
+    <section class="relative min-h-[560px] sm:min-h-[620px] lg:min-h-[700px] py-14 sm:py-18 lg:py-24 overflow-hidden border-b border-line flex items-center justify-center">
         <!-- Pola Kawung Halus -->
         <x-ornamen.kawung-bg opacity="opacity-6" />
 
-        <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10">
-            <!-- Komposisi Visual Hero: Wayang Kiri - Tugu Tengah - Wayang Kanan (Cermin) -->
-            <div class="flex items-end justify-center gap-2 sm:gap-6 md:gap-10 mb-6 sm:mb-8 select-none">
-                <!-- Wayang Kiri (Sembunyi di Ponsel) -->
-                <div class="hidden md:flex flex-col items-center justify-end pb-2">
-                    <x-ornamen.wayang class="w-24 lg:w-32 h-auto opacity-80" />
-                </div>
+        <!-- Wayang Kiri (Menempel di tepi kiri hero, memudar ke arah tengah, sembunyi di ponsel) -->
+        <div class="absolute left-0 bottom-0 z-0 hidden md:block w-[22vw] lg:w-[26vw] max-w-[420px] min-w-[190px] pointer-events-none select-none opacity-90 lg:opacity-100"
+             style="mask-image: linear-gradient(to right, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 100%); -webkit-mask-image: linear-gradient(to right, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 100%);">
+            <x-ornamen.wayang class="w-full h-auto max-h-[500px] lg:max-h-[640px] xl:max-h-[720px] object-bottom object-left" />
+        </div>
 
-                <!-- Tugu Yogyakarta (Tengah, Paling Besar) -->
-                <div class="flex flex-col items-center justify-center">
-                    <x-ornamen.tugu class="w-36 sm:w-48 lg:w-56 h-auto" />
-                </div>
+        <!-- Wayang Kanan (Dicerminkan CSS, menempel di tepi kanan hero, memudar ke arah tengah, sembunyi di ponsel) -->
+        <div class="absolute right-0 bottom-0 z-0 hidden md:block w-[22vw] lg:w-[26vw] max-w-[420px] min-w-[190px] pointer-events-none select-none opacity-90 lg:opacity-100"
+             style="mask-image: linear-gradient(to left, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 100%); -webkit-mask-image: linear-gradient(to left, rgba(0,0,0,1) 50%, rgba(0,0,0,0) 100%);">
+            <x-ornamen.wayang :cermin="true" class="w-full h-auto max-h-[500px] lg:max-h-[640px] xl:max-h-[720px] object-bottom object-right" />
+        </div>
 
-                <!-- Wayang Kanan (Cermin CSS scale-x-[-1], Sembunyi di Ponsel) -->
-                <div class="hidden md:flex flex-col items-center justify-end pb-2">
-                    <x-ornamen.wayang :cermin="true" class="w-24 lg:w-32 h-auto opacity-80" />
-                </div>
+        <!-- Kolom Tengah (Tugu Besar & Konten Teks, Dibatasi Lebarnya Agar Tidak Tertutup Wayang) -->
+        <div class="relative max-w-2xl lg:max-w-3xl xl:max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10 w-full">
+            <!-- Tugu Yogyakarta (Tengah, Jauh Lebih Besar) -->
+            <div class="flex flex-col items-center justify-center mb-6 sm:mb-8 select-none">
+                <x-ornamen.tugu class="h-[280px] sm:h-[340px] md:h-[400px] lg:h-[450px] xl:h-[470px] w-auto max-w-full opacity-95 lg:opacity-100 drop-shadow-[0_10px_25px_rgba(212,168,74,0.15)]" />
             </div>
 
             <!-- Badge Mitra Pemda -->

@@ -1,5 +1,5 @@
 @props([
-    'class' => 'w-36 sm:w-48 md:w-56 h-auto',
+    'class' => 'h-[260px] sm:h-[320px] md:h-[380px] lg:h-[430px] w-auto max-w-full',
 ])
 
 <img src="{{ asset('img/ornamen/tugu.png') }}"
