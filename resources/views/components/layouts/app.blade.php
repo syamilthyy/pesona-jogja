@@ -18,27 +18,27 @@
         <!-- Kawung background halus di header -->
         <x-ornamen.kawung-bg opacity="opacity-4" />
 
-        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20">
-                <!-- Sisi Kiri: Logo & Branding -->
-                <div class="flex items-center space-x-4">
-                    <a href="{{ route('home') }}" class="group flex items-center space-x-3 focus:outline-none focus:ring-2 focus:ring-emas focus:ring-offset-2 focus:ring-offset-bg rounded-lg p-1">
+        <div class="relative max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16 sm:h-20">
+                <!-- Sisi Kiri: Logo & Nama Platform (Satu baris di ponsel, tagline disembunyikan) -->
+                <div class="flex items-center">
+                    <a href="{{ route('home') }}" class="group flex items-center space-x-2.5 sm:space-x-3 focus:outline-none focus:ring-2 focus:ring-emas focus:ring-offset-2 focus:ring-offset-bg rounded-lg p-1">
                         <!-- Icon Gunungan mini -->
-                        <div class="w-10 h-10 rounded-lg bg-surface-2 border border-line flex items-center justify-center group-hover:border-emas transition-colors">
-                            <x-ornamen.gunungan class="w-6 h-6 text-emas" />
+                        <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-surface-2 border border-line flex items-center justify-center group-hover:border-emas transition-colors shrink-0">
+                            <x-ornamen.gunungan class="w-5 h-5 sm:w-6 sm:h-6 text-emas" />
                         </div>
-                        <div>
-                            <span class="block text-xl font-serif font-bold text-emas tracking-wider group-hover:text-teks transition-colors">
+                        <div class="leading-tight">
+                            <span class="block text-base sm:text-xl font-serif font-bold text-emas tracking-wider whitespace-nowrap group-hover:text-teks transition-colors">
                                 {{ config('daerah.nama_platform', 'Pesona Jogja') }}
                             </span>
-                            <span class="block text-xs text-teks-redup tracking-wide">
+                            <span class="hidden sm:block text-xs text-teks-redup tracking-wide">
                                 Pasar Kurasi {{ config('daerah.daerah', 'D.I. Yogyakarta') }}
                             </span>
                         </div>
                     </a>
                 </div>
 
-                <!-- Tengah: Menu Navigasi -->
+                <!-- Tengah: Menu Navigasi (Hanya Desktop) -->
                 <nav class="hidden md:flex items-center space-x-8 text-sm font-medium">
                     <a href="{{ route('home') }}" class="text-teks hover:text-emas transition-colors {{ request()->routeIs('home') ? 'text-emas font-semibold' : '' }}">
                         Beranda
@@ -46,16 +46,16 @@
                     <a href="#katalog" class="text-teks-redup hover:text-emas transition-colors">
                         Katalog Produk
                     </a>
-                    <a href="#tentang" class="text-teks-redup hover:text-emas transition-colors">
-                        Tentang Kami
+                    <a href="{{ route('mitra') }}" class="text-teks-redup hover:text-emas transition-colors {{ request()->routeIs('mitra') ? 'text-emas font-semibold' : '' }}">
+                        Jadi Mitra UMKM
                     </a>
                 </nav>
 
-                <!-- Sisi Kanan: Keranjang & Autentikasi Pengguna -->
-                <div class="flex items-center space-x-4">
-                    <!-- Icon Keranjang (Placeholder) -->
+                <!-- Sisi Kanan: Keranjang & Masuk/Status Akun -->
+                <div class="flex items-center space-x-2 sm:space-x-4">
+                    <!-- Icon Keranjang -->
                     <a href="#keranjang" aria-label="Keranjang Belanja" class="relative p-2 text-teks-redup hover:text-emas transition-colors focus:outline-none focus:ring-2 focus:ring-emas rounded-lg">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                         </svg>
                         <span class="absolute top-1 right-1 w-4 h-4 bg-marun text-white text-[10px] font-bold rounded-full flex items-center justify-center">
@@ -65,10 +65,9 @@
 
                     <!-- Status Autentikasi -->
                     @auth
-                        <div class="flex items-center space-x-3 pl-2 border-l border-line">
-                            <div class="text-right hidden sm:block">
-                                <span class="block text-sm font-medium text-teks">{{ Auth::user()->name }}</span>
-                                <!-- Badge Role Pengguna -->
+                        <div class="flex items-center space-x-2 sm:space-x-3 pl-2 border-l border-line">
+                            <div class="text-right">
+                                <span class="hidden sm:block text-xs sm:text-sm font-medium text-teks truncate max-w-[120px]">{{ Auth::user()->name }}</span>
                                 @php
                                     $roleBadgeClasses = match (Auth::user()->role) {
                                         'penjual' => 'bg-surface-2 text-emas border-emas/40',
@@ -77,7 +76,7 @@
                                         default => 'bg-surface-2 text-teks-redup border-line',
                                     };
                                 @endphp
-                                <span class="inline-block text-[11px] px-2 py-0.5 rounded-full border {{ $roleBadgeClasses }} font-medium">
+                                <span class="inline-block text-[10px] sm:text-[11px] px-2 py-0.5 rounded-full border {{ $roleBadgeClasses }} font-medium">
                                     {{ Auth::user()->role_label }}
                                 </span>
                             </div>
@@ -86,18 +85,16 @@
                             <form method="POST" action="{{ route('logout') }}" class="inline">
                                 @csrf
                                 <button type="submit"
-                                        class="px-3 py-1.5 text-xs rounded-md bg-surface-2 hover:bg-line text-teks-redup hover:text-teks border border-line transition-all focus:outline-none focus:ring-2 focus:ring-emas cursor-pointer">
+                                        class="px-2.5 sm:px-3 py-1.5 text-xs rounded-md bg-surface-2 hover:bg-line text-teks-redup hover:text-teks border border-line transition-all focus:outline-none focus:ring-2 focus:ring-emas cursor-pointer whitespace-nowrap">
                                     Keluar
                                 </button>
                             </form>
                         </div>
                     @else
-                        <div class="flex items-center space-x-3 pl-2 border-l border-line">
-                            <a href="{{ route('login') }}" class="text-sm text-teks-redup hover:text-teks transition-colors px-3 py-2">
+                        <!-- Hanya tombol Masuk sesuai SPEC.md -->
+                        <div class="flex items-center pl-2 border-l border-line">
+                            <a href="{{ route('login') }}" class="text-xs sm:text-sm bg-surface-2 hover:bg-line text-teks hover:text-emas border border-line font-medium px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-emas">
                                 Masuk
-                            </a>
-                            <a href="{{ route('register') }}" class="text-sm bg-emas hover:bg-emas-redup text-[#0F0D0C] font-semibold px-4 py-2 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-emas focus:ring-offset-2 focus:ring-offset-bg">
-                                Daftar
                             </a>
                         </div>
                     @endauth
@@ -173,8 +170,8 @@
                     <ul class="space-y-2 text-sm text-teks-redup">
                         <li><a href="{{ route('home') }}" class="hover:text-emas transition-colors">Beranda</a></li>
                         <li><a href="#katalog" class="hover:text-emas transition-colors">Katalog UMKM</a></li>
+                        <li><a href="{{ route('mitra') }}" class="hover:text-emas transition-colors">Jadi Mitra UMKM</a></li>
                         <li><a href="{{ route('login') }}" class="hover:text-emas transition-colors">Masuk ke Akun</a></li>
-                        <li><a href="{{ route('register') }}" class="hover:text-emas transition-colors">Daftar Pembeli Baru</a></li>
                     </ul>
                 </div>
 

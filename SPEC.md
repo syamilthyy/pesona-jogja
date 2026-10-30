@@ -31,7 +31,7 @@ Kolom `users.role`, nilai: `pembeli` (default saat register), `penjual`, `admin`
 | admin | Admin daerah/Dinas: lihat semua UMKM, produk, pesanan di daerahnya; aktif/nonaktifkan produk; kelola kategori |
 | super_admin | Pengelola platform pusat: lihat ringkasan, kelola pengguna (ubah role), lihat daftar daerah mitra (data statis contoh) |
 
-Catatan: pembagian admin vs super_admin di atas adalah tafsiran dan **belum dikonfirmasi Mil**. Jangan membangun fitur tambahan di luar tabel ini.
+Pembagian admin vs super_admin di atas sudah dikonfirmasi Mil. Jangan membangun fitur tambahan di luar tabel ini.
 
 ## 3. Skema database
 
@@ -42,7 +42,7 @@ Gunakan migrasi Laravel, foreign key dengan `constrained()`, dan `onDelete` yang
 - `categories`: id, nama, slug (unique).
 - `products`: id, umkm_profile_id (fk), category_id (fk), nama, slug (unique), deskripsi (text), cerita (text, storytelling budaya), harga (unsigned integer, rupiah), stok (unsigned integer), berat_gram (unsigned integer), foto_utama (string, nullable), is_active (boolean, default true), timestamps.
 - `product_images`: id, product_id (fk), path, urutan (unsigned tinyint). Opsional, foto tambahan.
-- `cart_items`: id, user_id (fk), product_id (fk), qty (unsigned), unique(user_id, product_id), timestamps.
+- `cart_items`: id, user_id (fk), product_id (fk), qty (unsigned), unique(user_id, product_id), timestamps. Keranjang tamu (belum login) disimpan di session dan digabungkan ke `cart_items` saat pengguna login.
 - `orders`: id, kode (unique, format `PJ-YYYYMMDD-XXXX`), user_id (fk), nama_penerima, telepon, alamat, zona_kirim (string), subtotal, ongkir, subsidi_ongkir, total (semua unsigned integer), status (`menunggu_bayar`, `dikemas`, `dikirim`, `selesai`, `dibatalkan`), dibayar_pada (nullable timestamp), timestamps.
 - `order_items`: id, order_id (fk), product_id (fk, nullable on delete set null), umkm_profile_id (fk), nama_produk (snapshot), harga (snapshot), qty, timestamps.
 
@@ -50,11 +50,11 @@ Harga disimpan sebagai bilangan bulat rupiah. Format tampilan: `Rp450.000`. Buat
 
 ## 4. Konfigurasi daerah (`config/daerah.php`)
 
-Isi minimal: `nama_platform` ("Pesona Jogja"), `daerah` ("Daerah Istimewa Yogyakarta"), `dinas` ("Dinas Koperasi dan UMKM DIY"), `sponsor` ("Bank Pembangunan Daerah DIY"), `subsidi_persen` (50), `zona` (array: Pulau Jawa 20000; Sumatera, Kalimantan, Sulawesi 40000; Indonesia timur 60000). Semua teks branding di Blade membaca dari sini. Tidak boleh ada nama daerah yang di-hardcode di view.
+Isi minimal: `nama_platform` ("Pesona Jogja"), `daerah` ("Daerah Istimewa Yogyakarta"), `dinas` ("Dinas Koperasi dan UMKM DIY"), `sponsor` ("Bank Pembangunan Daerah DIY"), `subsidi_persen` (50), `kontak_dinas` (data contoh), `zona` (array: Pulau Jawa 20000; Sumatera, Kalimantan, Sulawesi 40000; Indonesia timur 60000). Semua teks branding di Blade membaca dari sini. Tidak boleh ada nama daerah yang di-hardcode di view.
 
 ## 5. Halaman dan route
 
-Publik: `/` (beranda), `/produk` (daftar, filter kategori, pencarian, paginasi), `/produk/{slug}` (detail), `/umkm/{id}` (profil UMKM dan produknya), `/masuk`, `/daftar`.
+Publik: `/` (beranda), `/produk` (daftar, filter kategori, pencarian, paginasi), `/produk/{slug}` (detail), `/umkm/{id}` (profil UMKM dan produknya), `/mitra` (halaman info kemitraan UMKM, statis, tanpa formulir), `/masuk`, `/daftar`.
 
 Pembeli: `/keranjang`, `/checkout`, `/pesanan` (riwayat), `/pesanan/{kode}` (detail dan tombol **"Bayar (simulasi)"**, mengubah status ke `dikemas` dan mengisi `dibayar_pada`).
 
@@ -63,6 +63,8 @@ Penjual `/penjual/...`: dasbor ringkas, `/penjual/produk` (CRUD + upload foto), 
 Admin `/admin/...`: dasbor, UMKM, produk (aktif/nonaktif), pesanan, kategori.
 
 Super admin `/super/...`: dasbor ringkasan, pengguna (ubah role), daerah mitra (daftar statis contoh: DIY aktif, Jepara dan Pekalongan "persiapan").
+
+Aturan akses pembeli (sudah diputuskan Mil): tamu boleh menjelajah katalog, melihat detail produk, dan mengisi keranjang **tanpa login**. Login atau daftar baru diwajibkan saat menekan tombol checkout; setelah berhasil, pengguna kembali ke checkout dan isi keranjang tamu digabungkan ke akunnya. **Tidak ada tombol "Daftar sebagai Pembeli" di beranda.** Tautan "Belum punya akun? Daftar" cukup ada di halaman masuk dan di layar login saat checkout. Halaman `/daftar` tetap ada dan hanya membuat akun pembeli.
 
 Aturan checkout: ongkir dari zona yang dipilih (`config/daerah.php`), subsidi = `subsidi_persen` dari ongkir, `total = subtotal + ongkir - subsidi`. Pembayaran **hanya simulasi**; tidak ada gateway atau API ongkir. Stok berkurang saat order dibuat dan dikembalikan kalau dibatalkan. Gunakan transaksi database.
 
@@ -90,12 +92,37 @@ Tema **gelap**. Suasana: malam di pendopo keraton, hitam hangus dengan emas yang
 Aset SVG disimpan di `public/img/ornamen/` dan dipakai lewat komponen Blade:
 
 1. **Kawung** (`kawung.svg`, pola ulang): latar halus dengan opasitas 4 sampai 8 persen di hero, footer, dan header halaman dalam. Komponen `<x-ornamen.kawung-bg>`.
-2. **Gapura/regol** (`gapura.svg`): siluet garis emas tipis di hero beranda, dan bingkai di halaman masuk/daftar. Komponen `<x-ornamen.gapura>`.
+2. **Gapura/regol** (`gapura.svg`): hanya untuk bingkai halaman masuk/daftar (tidak lagi di hero). Komponen `<x-ornamen.gapura>`.
+2b. **Tugu Yogyakarta** (`tugu.png` atau `tugu.webp`): ilustrasi garis emas di tengah hero beranda, menggantikan gapura. Komponen `<x-ornamen.tugu>`.
+2c. **Wayang** (`wayang.png` atau `wayang.webp`): satu figur wayang garis emas, ditampilkan di **kiri dan kanan** tugu (sisi kanan dicerminkan dengan CSS `scale-x-[-1]`, jangan bikin file kedua). Komponen `<x-ornamen.wayang>`.
 3. **Gunungan (kayon) wayang** (`gunungan.svg`): elemen wayang yang simetris, dipakai sebagai pembatas section, ikon halaman kosong, dan indikator loading. Komponen `<x-ornamen.gunungan>`.
 4. **Pembatas section** (`pembatas.svg`): garis emas dengan ornamen kecil di tengah. Komponen `<x-ornamen.pembatas>`.
 5. **Sudut bingkai foto produk**: sudut ornamen kecil emas di kartu produk saat hover/fokus.
 
 Aturan: dasbor penjual, admin, dan super admin **polos dan fungsional** (tabel dan form tanpa ornamen, hanya warna tema). Jangan menulis teks aksara Jawa kecuali teksnya sudah diverifikasi Mil. Jangan memakai motif batik klasik yang bernilai adat sebagai dekorasi utama tanpa persetujuan Mil. Selama aset SVG final belum ada, buat komponen dengan **placeholder sederhana** dan jangan menggambar ulang motif sendiri; Mil atau Claude akan menyuplai file SVG-nya.
+
+### Halaman Mitra (`/mitra`)
+
+Halaman statis, **tanpa formulir dan tanpa pembuatan akun penjual**. Isi (semua teks dari konsep bisnis, tidak mengarang fakta baru):
+- Judul dan paragraf pembuka: platform resmi bekerja sama dengan Pemda, hanya UMKM terkurasi yang tayang.
+- **Syarat:** UMKM lokal asli daerah; produk lolos kurasi mutu oleh {dinas}.
+- **Alur:** pengajuan lewat dinas, kurasi mutu produk, onboarding (tim platform membantu menginput foto dan deskripsi produk), produk tayang di platform.
+- **Manfaat:** jaminan autentisitas (status Mitra Resmi Pemda), subsidi ongkos kirim, layanan pelanggan terpusat oleh pengelola platform, promosi lewat kanal humas Pemda.
+- **Kontak:** ambil dari `config/daerah.php` kunci `kontak_dinas` (nama unit, email, telepon). Isi dengan **data contoh yang jelas diberi label "contoh"**; jangan memakai nomor atau email yang tampak asli.
+Tema dan ornamen sama dengan halaman publik lain (satu motif, pembatas section).
+
+### Hero beranda
+
+- Susunan desktop: wayang kiri, tugu di tengah (paling besar), wayang kanan (cermin). Di bawah itu judul, deskripsi singkat, tombol utama "Jelajahi Produk Daerah", dan tombol sekunder (outline) "Jadi Mitra UMKM" ke `/mitra`. **Tidak ada tombol pendaftaran pembeli.** Tautan "Jadi Mitra UMKM" juga ada di footer.
+- Di ponsel: tampilkan tugu saja, sembunyikan kedua wayang (`hidden md:block`).
+- File gambar ilustrasi berasal dari Mil dan **tidak boleh diubah atau digambar ulang** oleh agent. Letakkan di `public/img/ornamen/`. Kalau latar gambar masih gelap (belum transparan), pakai `mix-blend-mode: screen` supaya latarnya menyatu dengan tema; kalau sudah transparan, tidak perlu. Gunakan `loading="lazy"` di luar fold, `alt=""` dan `aria-hidden="true"` (dekoratif), serta batasi lebar agar tidak menggeser tata letak.
+- Beranda **tidak boleh** memuat blok status teknis (misalnya "Status Fondasi Tahap 1", status sesi, atau daftar tautan uji role). Hapus blok itu. Rute dasbor sementara boleh tetap ada, hanya tidak ditautkan dari beranda.
+
+### Header
+
+- Ponsel (di bawah `sm`): hanya logo dengan nama platform pada satu baris (tidak boleh terpotong atau membungkus), ikon keranjang, dan tombol "Masuk". Teks tagline disembunyikan. Jangan menaruh dua tombol berdampingan yang membuat header sesak.
+- Desktop: logo dengan tagline, navigasi, keranjang, "Masuk". Tautan "Daftar" tidak perlu di header (sudah ada di halaman masuk dan layar login checkout).
+- Setelah login: nama, badge role, tombol "Keluar".
 
 ### Komponen UI
 
@@ -136,7 +163,6 @@ Payment gateway sungguhan, API ongkir, alur kurasi/persetujuan UMKM, perhitungan
 
 ## 11. Pertanyaan terbuka (tanyakan ke Mil bila relevan)
 
-- Konfirmasi arti admin vs super_admin (bagian 2).
+- Kemitraan sudah diputuskan: halaman info statis `/mitra`, tanpa formulir. Akun penjual dibuat lewat seeder atau admin, tidak ada pendaftaran penjual mandiri.
 - Jumlah dan sumber foto produk asli yang akan disuplai.
-- Aset SVG ornamen final (siapa yang membuat).
-- Apakah Tailwind sudah final (usulan, belum dikonfirmasi).
+- Aset ilustrasi tugu dan wayang disuplai Mil; ornamen lain (kawung, pembatas, gunungan, sudut) masih placeholder.

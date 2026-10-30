@@ -9,10 +9,15 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-// Beranda Utama
+// Beranda Publik
 Route::get('/', function () {
     return view('welcome');
 })->name('home');
+
+// Halaman Informasi Kemitraan UMKM (Statis)
+Route::get('/mitra', function () {
+    return view('mitra');
+})->name('mitra');
 
 // Autentikasi Pengguna
 Route::middleware('guest')->group(function () {
@@ -24,7 +29,7 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/keluar', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-// Rute contoh verifikasi Middleware Role (Tahap 1)
+// Rute dasbor sementara (diproteksi role, tidak ditautkan di beranda)
 Route::middleware(['auth', 'role:penjual'])->prefix('penjual')->name('penjual.')->group(function () {
     Route::get('/dasbor', function () {
         return view('dashboard.penjual');

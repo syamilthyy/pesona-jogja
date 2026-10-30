@@ -17,6 +17,23 @@ class TahapSatuTest extends TestCase
         $response->assertSee(config('daerah.dinas'));
         $response->assertSee(config('daerah.sponsor'));
         $response->assertSee('data contoh');
+
+        // Pastikan tombol 'Jadi Mitra UMKM' ada dan 'Status Fondasi Tahap 1' tidak ada
+        $response->assertSee('Jadi Mitra UMKM');
+        $response->assertDontSee('Status Fondasi Tahap 1');
+        $response->assertDontSee('Daftar Sebagai Pembeli');
+    }
+
+    public function test_halaman_mitra_dapat_dibuka_dan_menampilkan_informasi_lengkap()
+    {
+        $response = $this->get('/mitra');
+
+        $response->assertStatus(200);
+        $response->assertSee('Bergabung Menjadi Mitra UMKM');
+        $response->assertSee(config('daerah.dinas'));
+        $response->assertSee(config('daerah.sponsor'));
+        $response->assertSee(config('daerah.kontak_dinas.unit'));
+        $response->assertSee(config('daerah.kontak_dinas.email'));
     }
 
     public function test_halaman_masuk_dan_daftar_dapat_dibuka()

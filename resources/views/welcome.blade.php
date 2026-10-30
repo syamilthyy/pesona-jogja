@@ -1,42 +1,52 @@
 <x-layouts.app title="Beranda">
     <!-- Hero Section -->
-    <section class="relative py-20 lg:py-28 overflow-hidden border-b border-line">
+    <section class="relative py-16 sm:py-20 lg:py-24 overflow-hidden border-b border-line">
         <!-- Pola Kawung Halus -->
         <x-ornamen.kawung-bg opacity="opacity-6" />
 
         <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10">
-            <!-- Gapura & Badge Mitra Pemda -->
-            <div class="flex flex-col items-center justify-center mb-6">
-                <x-ornamen.gapura class="w-28 sm:w-36 h-auto text-emas mb-4" />
-                <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-surface-2 border border-line text-xs text-emas">
-                    <span class="w-2 h-2 rounded-full bg-emas animate-pulse"></span>
-                    <span class="font-medium tracking-wide">Mitra Resmi {{ config('daerah.dinas') }}</span>
+            <!-- Komposisi Visual Hero: Wayang Kiri - Tugu Tengah - Wayang Kanan (Cermin) -->
+            <div class="flex items-end justify-center gap-2 sm:gap-6 md:gap-10 mb-6 sm:mb-8 select-none">
+                <!-- Wayang Kiri (Sembunyi di Ponsel) -->
+                <div class="hidden md:flex flex-col items-center justify-end pb-2">
+                    <x-ornamen.wayang class="w-24 lg:w-32 h-auto opacity-80" />
+                </div>
+
+                <!-- Tugu Yogyakarta (Tengah, Paling Besar) -->
+                <div class="flex flex-col items-center justify-center">
+                    <x-ornamen.tugu class="w-36 sm:w-48 lg:w-56 h-auto" />
+                </div>
+
+                <!-- Wayang Kanan (Cermin CSS scale-x-[-1], Sembunyi di Ponsel) -->
+                <div class="hidden md:flex flex-col items-center justify-end pb-2">
+                    <x-ornamen.wayang :cermin="true" class="w-24 lg:w-32 h-auto opacity-80" />
                 </div>
             </div>
 
-            <!-- Judul Utama & Cerita Budaya -->
-            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold text-teks tracking-tight leading-tight max-w-3xl mx-auto mb-6">
+            <!-- Badge Mitra Pemda -->
+            <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-surface-2 border border-line text-xs text-emas mb-5">
+                <span class="w-2 h-2 rounded-full bg-emas animate-pulse"></span>
+                <span class="font-medium tracking-wide">Mitra Resmi {{ config('daerah.dinas') }}</span>
+            </div>
+
+            <!-- Judul Utama -->
+            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-serif font-bold text-teks tracking-tight leading-tight max-w-3xl mx-auto mb-4 sm:mb-6">
                 Karya Asli Pengrajin <span class="text-emas">{{ config('daerah.daerah') }}</span>
             </h1>
 
-            <p class="text-base sm:text-lg text-teks-redup max-w-2xl mx-auto leading-relaxed mb-8">
+            <!-- Deskripsi Singkat -->
+            <p class="text-sm sm:text-base lg:text-lg text-teks-redup max-w-2xl mx-auto leading-relaxed mb-8">
                 Menghubungkan UMKM daerah terkurasi langsung ke tangan Anda dengan jaminan keaslian mutu dan subsidi ongkir dari pemerintah daerah.
             </p>
 
-            <!-- Aksi Utama & Panggilan Bertindak -->
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                <a href="#katalog" class="w-full sm:w-auto px-7 py-3.5 rounded-lg bg-emas hover:bg-emas-redup text-[#0F0D0C] font-semibold text-sm tracking-wide transition-colors focus:outline-none focus:ring-2 focus:ring-emas focus:ring-offset-2 focus:ring-offset-bg text-center">
+            <!-- Aksi Utama: Jelajahi Produk & Outline Jadi Mitra UMKM -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
+                <a href="#katalog" class="w-full sm:w-auto px-7 py-3.5 rounded-lg bg-emas hover:bg-emas-redup text-[#0F0D0C] font-semibold text-sm tracking-wide transition-colors focus:outline-none focus:ring-2 focus:ring-emas focus:ring-offset-2 focus:ring-offset-bg text-center shadow-lg">
                     Jelajahi Produk Daerah
                 </a>
-                @guest
-                    <a href="{{ route('register') }}" class="w-full sm:w-auto px-7 py-3.5 rounded-lg bg-surface-2 hover:bg-line text-teks font-medium text-sm border border-line transition-colors text-center">
-                        Daftar Sebagai Pembeli
-                    </a>
-                @else
-                    <span class="text-xs text-teks-redup bg-surface-2 px-4 py-3 rounded-lg border border-line">
-                        Masuk sebagai: <strong class="text-emas">{{ Auth::user()->name }}</strong> ({{ Auth::user()->role_label }})
-                    </span>
-                @endguest
+                <a href="{{ route('mitra') }}" class="w-full sm:w-auto px-7 py-3.5 rounded-lg bg-transparent hover:bg-surface-2 text-emas border border-emas/60 hover:border-emas font-medium text-sm tracking-wide transition-colors text-center focus:outline-none focus:ring-2 focus:ring-emas">
+                    Jadi Mitra UMKM
+                </a>
             </div>
 
             <!-- Pembatas Ornamen -->
@@ -125,64 +135,6 @@
                         </span>
                     </div>
                 @endforeach
-            </div>
-        </div>
-    </section>
-
-    <!-- Section Verifikasi Tahap 1 (Status Role & Uji Middleware) -->
-    <section class="py-12 bg-surface">
-        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="border border-line rounded-xl p-6 bg-[#0F0D0C]/80">
-                <div class="flex items-center space-x-3 mb-4">
-                    <x-ornamen.gunungan class="w-6 h-6 text-emas" />
-                    <h3 class="text-xl font-serif font-bold text-emas">
-                        Status Fondasi Tahap 1
-                    </h3>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-teks-redup">
-                    <div>
-                        <span class="text-teks block font-semibold mb-1">Status Sesi Saat Ini:</span>
-                        @auth
-                            <p class="text-emerald-400">
-                                Sudah masuk sebagai: <strong class="text-teks">{{ Auth::user()->name }}</strong>
-                            </p>
-                            <p class="mt-0.5">Role aktif: <span class="text-emas font-semibold">{{ Auth::user()->role_label }}</span> (<code>{{ Auth::user()->role }}</code>)</p>
-                            <p class="mt-0.5">Email: {{ Auth::user()->email }}</p>
-                        @else
-                            <p class="text-amber-400">
-                                Tamu (Guest) — Belum masuk.
-                            </p>
-                            <p class="mt-1">
-                                Silakan <a href="{{ route('login') }}" class="text-emas underline">Masuk</a> atau <a href="{{ route('register') }}" class="text-emas underline">Daftar</a>.
-                            </p>
-                        @endauth
-                    </div>
-
-                    <div>
-                        <span class="text-teks block font-semibold mb-1">Uji Coba Rute Proteksi Role:</span>
-                        <ul class="space-y-1">
-                            <li>
-                                <a href="{{ route('penjual.dashboard') }}" class="text-emas hover:underline">
-                                    /penjual/dasbor
-                                </a>
-                                <span class="text-teks-redup/80">(hanya role penjual)</span>
-                            </li>
-                            <li>
-                                <a href="{{ route('admin.dashboard') }}" class="text-emas hover:underline">
-                                    /admin/dasbor
-                                </a>
-                                <span class="text-teks-redup/80">(hanya role admin)</span>
-                            </li>
-                            <li>
-                                <a href="{{ route('super.dashboard') }}" class="text-emas hover:underline">
-                                    /super/dasbor
-                                </a>
-                                <span class="text-teks-redup/80">(hanya role super_admin)</span>
-                            </li>
-                        </ul>
-                    </div>
-                </div>
             </div>
         </div>
     </section>
