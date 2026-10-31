@@ -1,4 +1,33 @@
 <x-layouts.app title="Beranda">
+    {{-- Styling ukuran responsif hero sesuai SPEC.md:
+         - Desktop (>=1024px): tugu clamp(160px, 26vh, 300px), wayang 90% tugu
+         - Tablet (768-1023px): wayang diperkecil, tugu proporsional
+         - Ponsel (<768px): wayang disembunyikan, tugu tampil dengan tinggi kecil --}}
+    <style>
+        .hero-tugu-img {
+            height: clamp(105px, 16vh, 135px);
+        }
+        .hero-wayang-img {
+            height: 0;
+        }
+        @media (min-width: 768px) {
+            .hero-tugu-img {
+                height: clamp(140px, 20vh, 200px);
+            }
+            .hero-wayang-img {
+                height: clamp(105px, 15vh, 150px);
+            }
+        }
+        @media (min-width: 1024px) {
+            .hero-tugu-img {
+                height: clamp(160px, 26vh, 300px);
+            }
+            .hero-wayang-img {
+                height: calc(clamp(160px, 26vh, 300px) * 0.9);
+            }
+        }
+    </style>
+
     <!-- Hero Section (Satu baris ilustrasi sejajar: wayang kiri, tugu di tengah, wayang kanan cermin, dasar bawah rata) -->
     <section class="relative pt-6 sm:pt-8 lg:pt-10 pb-12 sm:pb-16 lg:pb-20 overflow-hidden border-b border-line">
         <!-- Pola Kawung Halus -->
@@ -6,24 +35,21 @@
 
         <div class="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10">
             <!-- Satu Baris Ilustrasi Sejajar (Dasar Bawah Rata) -->
-            <div class="flex items-end justify-center gap-3 sm:gap-6 md:gap-8 lg:gap-10 mb-4 sm:mb-5 select-none">
-                <!-- Wayang Kiri (Sembunyi di Ponsel) -->
-                <div class="hidden md:flex items-end justify-center shrink-0">
-                    <x-ornamen.wayang class="w-auto object-contain opacity-90 lg:opacity-100 drop-shadow-[0_8px_20px_rgba(212,168,74,0.12)]"
-                                      style="height: calc(clamp(160px, 26vh, 300px) * 0.9);" />
+            <div class="flex items-end justify-center gap-1 sm:gap-2 md:gap-4 lg:gap-6 mb-4 sm:mb-5 select-none">
+                <!-- Wayang Kiri (Sembunyi di Ponsel, diperkecil di tablet) -->
+                <div class="hidden md:flex items-end justify-center">
+                    <x-ornamen.wayang class="hero-wayang-img w-auto max-w-[22vw] lg:max-w-[280px] object-contain opacity-90 lg:opacity-100 drop-shadow-[0_8px_20px_rgba(212,168,74,0.12)]" />
                 </div>
 
-                <!-- Tugu Yogyakarta (Tengah, Terbesar) -->
-                <div class="flex items-end justify-center shrink-0">
-                    <x-ornamen.tugu class="w-auto object-contain opacity-95 lg:opacity-100 drop-shadow-[0_10px_25px_rgba(212,168,74,0.2)]"
-                                    style="height: clamp(160px, 26vh, 300px);" />
+                <!-- Tugu Yogyakarta (Tengah, Terbesar, tinggi kecil di ponsel) -->
+                <div class="flex items-end justify-center">
+                    <x-ornamen.tugu class="hero-tugu-img w-auto max-w-[50vw] sm:max-w-[40vw] md:max-w-[340px] object-contain opacity-95 lg:opacity-100 drop-shadow-[0_10px_25px_rgba(212,168,74,0.2)]" />
                 </div>
 
-                <!-- Wayang Kanan (Dicerminkan CSS, Sembunyi di Ponsel) -->
-                <div class="hidden md:flex items-end justify-center shrink-0">
+                <!-- Wayang Kanan (Dicerminkan CSS, Sembunyi di Ponsel, diperkecil di tablet) -->
+                <div class="hidden md:flex items-end justify-center">
                     <x-ornamen.wayang :cermin="true"
-                                      class="w-auto object-contain opacity-90 lg:opacity-100 drop-shadow-[0_8px_20px_rgba(212,168,74,0.12)]"
-                                      style="height: calc(clamp(160px, 26vh, 300px) * 0.9);" />
+                                      class="hero-wayang-img w-auto max-w-[22vw] lg:max-w-[280px] object-contain opacity-90 lg:opacity-100 drop-shadow-[0_8px_20px_rgba(212,168,74,0.12)]" />
                 </div>
             </div>
 
