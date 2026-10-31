@@ -136,7 +136,19 @@ Header (logo, navigasi, keranjang), kartu produk, badge, tombol, input form, tab
 - Foto produk memakai **foto asli** yang disuplai Mil. Letakkan di `database/seeders/images/products/{slug}.jpg`. Seeder menyalinnya ke `storage/app/public/products` (jalankan `php artisan storage:link`).
 - Kalau file foto belum ada, tampilkan **placeholder gelap berornamen** (jangan error). Agent **tidak boleh** mengunduh atau meng-hotlink foto dari internet. Foto harus milik Mil, dipotret dengan izin pemilik UMKM, atau berlisensi bebas yang sumbernya dicatat di `docs/kredit-foto.md`.
 - Ukuran foto: sisi terpanjang 1600 px, usahakan di bawah 300 KB. Kartu produk memakai rasio konsisten (misalnya 4:5) dengan `object-fit: cover`.
-- Seeder: 4 akun dev (`pembeli@pesonajogja.test`, `penjual@pesonajogja.test`, `admin@pesonajogja.test`, `super@pesonajogja.test`, password `password`, **khusus lokal**), 4 sampai 5 UMKM, 3 kategori (Batik dan Tekstil, Kerajinan, Kuliner), dan 12 produk khas Yogyakarta. Contoh produk: batik tulis, cincin perak filigri Kotagede, vas gerabah Kasongan, wayang kulit mini, bakpia, geplak, gudeg kaleng, tas anyaman mendong. Nama UMKM, harga, dan cerita produk adalah **data contoh**; tampilkan keterangan "data contoh" di footer. Teks cerita produk harus ringkas dan tidak mengklaim fakta sejarah yang belum diverifikasi.
+- Seeder: 4 akun dev (`pembeli@pesonajogja.test`, `penjual@pesonajogja.test`, `admin@pesonajogja.test`, `super@pesonajogja.test`, password `password`, **khusus lokal**), 5 UMKM, 3 kategori, dan **tepat 12 produk** sesuai daftar di bawah. Jangan menambah atau mengubah produk, UMKM, atau harga di luar daftar ini. Akun `penjual@pesonajogja.test` dimiliki UMKM "Griya Batik Sekar".
+- Nama UMKM, harga, dan cerita adalah **data contoh** (tampilkan keterangan di footer). Setiap produk diberi `cerita` 2 sampai 3 kalimat yang ringkas dan hanya menjelaskan bahan, proses pembuatan, atau kegunaan secara umum. **Jangan mengklaim fakta sejarah, tahun, atau asal-usul yang spesifik**; Mil akan meninjau teksnya.
+- Foto belum tersedia. `foto_utama` dibiarkan `null` dan tampilan memakai placeholder gelap berornamen sampai Mil menaruh file foto bernama sesuai slug di `database/seeders/images/products/` (format `{slug}.jpg`).
+
+| UMKM | Wilayah | Produk (slug, kategori, harga) |
+|---|---|---|
+| Griya Batik Sekar | Bantul | `kain-batik-tulis-kawung` Batik dan Tekstil Rp450.000; `kemeja-batik-cap` Batik dan Tekstil Rp175.000; `syal-batik` Batik dan Tekstil Rp85.000; `blangkon` Kerajinan Rp90.000 |
+| Perak Arum | Kotagede, Yogyakarta | `cincin-perak-filigri-kotagede` Kerajinan Rp275.000 |
+| Kriya Bantul Lestari | Bantul | `vas-gerabah-kasongan` Kerajinan Rp120.000; `wayang-kulit-mini` Kerajinan Rp185.000; `tas-anyaman-mendong` Kerajinan Rp95.000 |
+| Dapur Oleh-oleh Jogja | Kota Yogyakarta | `bakpia-pathok-isi-20` Kuliner Rp65.000; `gudeg-kaleng` Kuliner Rp55.000 |
+| Jajanan Ibu Tri | Bantul | `geplak-bantul` Kuliner Rp35.000; `yangko` Kuliner Rp30.000 |
+
+Kategori: Batik dan Tekstil, Kerajinan, Kuliner. Stok contoh antara 5 dan 40 per produk, `berat_gram` masuk akal per jenis produk, semua `is_active = true`.
 
 ## 8. Urutan pengerjaan
 

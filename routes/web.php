@@ -1,6 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\ProdukController;
+use App\Http\Controllers\UmkmController;
+use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -11,8 +15,26 @@ use Illuminate\Support\Facades\Route;
 
 // Beranda Publik
 Route::get('/', function () {
-    return view('welcome');
+    $produkPilihan = Product::query()
+        ->active()
+        ->with(['category', 'umkmProfile'])
+        ->latest('id')
+        ->take(8)
+        ->get();
+
+    $categories = Category::withCount(['products' => function ($q) {
+        $q->active();
+    }])->get();
+
+    return view('welcome', compact('produkPilihan', 'categories'));
 })->name('home');
+
+// Katalog & Detail Produk
+Route::get('/produk', [ProdukController::class, 'index'])->name('produk.index');
+Route::get('/produk/{slug}', [ProdukController::class, 'show'])->name('produk.show');
+
+// Profil UMKM
+Route::get('/umkm/{id}', [UmkmController::class, 'show'])->name('umkm.show');
 
 // Halaman Informasi Kemitraan UMKM (Statis)
 Route::get('/mitra', function () {

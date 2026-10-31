@@ -43,7 +43,7 @@
                     <a href="{{ route('home') }}" class="text-teks hover:text-emas transition-colors {{ request()->routeIs('home') ? 'text-emas font-semibold' : '' }}">
                         Beranda
                     </a>
-                    <a href="#katalog" class="text-teks-redup hover:text-emas transition-colors">
+                    <a href="{{ route('produk.index') }}" class="text-teks-redup hover:text-emas transition-colors {{ request()->routeIs('produk.*') ? 'text-emas font-semibold' : '' }}">
                         Katalog Produk
                     </a>
                     <a href="{{ route('mitra') }}" class="text-teks-redup hover:text-emas transition-colors {{ request()->routeIs('mitra') ? 'text-emas font-semibold' : '' }}">
@@ -169,7 +169,7 @@
                     </h3>
                     <ul class="space-y-2 text-sm text-teks-redup">
                         <li><a href="{{ route('home') }}" class="hover:text-emas transition-colors">Beranda</a></li>
-                        <li><a href="#katalog" class="hover:text-emas transition-colors">Katalog UMKM</a></li>
+                        <li><a href="{{ route('produk.index') }}" class="hover:text-emas transition-colors">Katalog UMKM</a></li>
                         <li><a href="{{ route('mitra') }}" class="hover:text-emas transition-colors">Jadi Mitra UMKM</a></li>
                         <li><a href="{{ route('login') }}" class="hover:text-emas transition-colors">Masuk ke Akun</a></li>
                     </ul>
