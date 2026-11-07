@@ -54,6 +54,13 @@ class TahapTigaTest extends TestCase
             'cart' => [$product->id => 2],
         ]);
 
+        // Halaman keranjang harus memuat tombol jumlah kustom dan tombol Ubah
+        $pageResponse = $this->get('/keranjang');
+        $pageResponse->assertStatus(200);
+        $pageResponse->assertSee('data-action="decrease"', false);
+        $pageResponse->assertSee('data-action="increase"', false);
+        $pageResponse->assertSee('Ubah');
+
         // Ubah jumlah produk menjadi 3
         $updateResponse = $this->patch("/keranjang/{$product->id}", [
             'qty' => 3,

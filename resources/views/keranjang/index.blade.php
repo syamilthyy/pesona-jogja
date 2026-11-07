@@ -137,22 +137,48 @@
 
                                     <div class="flex items-center space-x-3">
                                         <!-- Form Ubah Kuantitas -->
-                                        <form action="{{ route('keranjang.update', $item->product_id) }}" method="POST" class="flex items-center space-x-1.5">
+                                        <form action="{{ route('keranjang.update', $item->product_id) }}" method="POST" class="flex items-center space-x-2">
                                             @csrf
                                             @method('PATCH')
                                             
-                                            <label for="qty_{{ $item->product_id }}" class="sr-only">Jumlah</label>
-                                            <input type="number"
-                                                   id="qty_{{ $item->product_id }}"
-                                                   name="qty"
-                                                   value="{{ $item->qty }}"
-                                                   min="1"
-                                                   max="{{ $item->product->stok }}"
-                                                   class="w-14 bg-surface-2 border border-line rounded px-2 py-1 text-center text-xs text-teks font-bold focus:outline-none focus:border-emas">
-                                            
+                                            <!-- Grup Tombol Jumlah Kustom (- | qty | +) -->
+                                            <div class="inline-flex items-center rounded-lg bg-surface-2 border border-line overflow-hidden shrink-0 h-8 select-none shadow-inner"
+                                                 role="group"
+                                                 aria-label="Ubah jumlah item">
+                                                <button type="button"
+                                                        data-action="decrease"
+                                                        data-target="qty_{{ $item->product_id }}"
+                                                        aria-label="Kurangi jumlah"
+                                                        class="w-7 h-full flex items-center justify-center text-teks-redup hover:text-emas hover:bg-surface/80 active:bg-surface transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed focus:outline-none">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4" />
+                                                    </svg>
+                                                </button>
+
+                                                <input type="number"
+                                                       id="qty_{{ $item->product_id }}"
+                                                       name="qty"
+                                                       value="{{ $item->qty }}"
+                                                       min="1"
+                                                       max="{{ $item->product->stok }}"
+                                                       readonly
+                                                       class="w-9 h-full bg-surface border-x border-line text-center text-xs font-bold text-teks focus:outline-none select-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none cursor-default"
+                                                       aria-live="polite">
+
+                                                <button type="button"
+                                                        data-action="increase"
+                                                        data-target="qty_{{ $item->product_id }}"
+                                                        aria-label="Tambah jumlah"
+                                                        class="w-7 h-full flex items-center justify-center text-teks-redup hover:text-emas hover:bg-surface/80 active:bg-surface transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed focus:outline-none">
+                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+                                                    </svg>
+                                                </button>
+                                            </div>
+
                                             <button type="submit"
                                                     title="Perbarui jumlah item"
-                                                    class="px-2 py-1 rounded bg-surface-2 hover:bg-line text-[11px] text-teks-redup hover:text-emas border border-line transition-colors cursor-pointer">
+                                                    class="h-8 px-2.5 rounded-lg bg-surface-2 hover:bg-line text-[11px] font-medium text-teks-redup hover:text-emas border border-line transition-colors cursor-pointer whitespace-nowrap">
                                                 Ubah
                                             </button>
                                         </form>
@@ -238,4 +264,51 @@
 
         </div>
     </div>
+
+    @if($items->isNotEmpty())
+        <!-- Script Interaksi Jumlah Produk Kustom Keranjang Multi-Baris -->
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const quantityInputs = document.querySelectorAll('input[id^="qty_"]');
+
+                quantityInputs.forEach(function (input) {
+                    const form = input.closest('form');
+                    if (!form) return;
+
+                    const decBtn = form.querySelector('button[data-action="decrease"]');
+                    const incBtn = form.querySelector('button[data-action="increase"]');
+                    const maxStock = parseInt(input.getAttribute('max')) || 1;
+                    const minQty = 1;
+
+                    function updateStates() {
+                        const currentVal = parseInt(input.value) || 1;
+                        if (decBtn) decBtn.disabled = (currentVal <= minQty);
+                        if (incBtn) incBtn.disabled = (currentVal >= maxStock);
+                    }
+
+                    if (decBtn) {
+                        decBtn.addEventListener('click', function () {
+                            let currentVal = parseInt(input.value) || 1;
+                            if (currentVal > minQty) {
+                                input.value = currentVal - 1;
+                                updateStates();
+                            }
+                        });
+                    }
+
+                    if (incBtn) {
+                        incBtn.addEventListener('click', function () {
+                            let currentVal = parseInt(input.value) || 1;
+                            if (currentVal < maxStock) {
+                                input.value = currentVal + 1;
+                                updateStates();
+                            }
+                        });
+                    }
+
+                    updateStates();
+                });
+            });
+        </script>
+    @endif
 </x-layouts.app>
