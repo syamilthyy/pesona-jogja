@@ -124,4 +124,23 @@ class TahapDuaTest extends TestCase
             $this->assertTrue($p->relationLoaded('umkmProfile'));
         }
     }
+
+    public function test_produk_baru_griya_batik_sekar_dan_elemen_input_jumlah_tersedia(): void
+    {
+        $newSlugs = ['batik-parang', 'batik-semen-rama', 'batik-nitik', 'batik-truntum'];
+
+        foreach ($newSlugs as $slug) {
+            $product = Product::where('slug', $slug)->first();
+            $this->assertNotNull($product, "Produk {$slug} harus ada di database seeder.");
+            $this->assertEquals('Batik dan Tekstil', $product->category->nama);
+            $this->assertEquals('Griya Batik Sekar', $product->umkmProfile->nama_usaha);
+            $this->assertNotNull($product->foto_utama);
+
+            $response = $this->get('/produk/' . $slug);
+            $response->assertStatus(200);
+            $response->assertSee($product->nama);
+            $response->assertSee('btn-minus');
+            $response->assertSee('btn-plus');
+        }
+    }
 }

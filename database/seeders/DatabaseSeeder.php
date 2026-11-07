@@ -205,6 +205,56 @@ class DatabaseSeeder extends Seeder
                 'berat_gram' => 180,
             ],
 
+            // 4 Produk Batik Baru Tambahan Griya Batik Sekar (Tahap 6 - Poles)
+            [
+                'umkm' => 'Griya Batik Sekar',
+                'kategori' => 'batik-dan-tekstil',
+                'nama' => 'Batik Parang',
+                'slug' => 'batik-parang',
+                'deskripsi' => 'Kain batik katun mori primissima halus dengan motif parang klasik khas Bantul yang sarat wibawa.',
+                'cerita' => 'Motif parang klasik yang melambangkan semangat pantang menyerah. Dibuat dengan teliti oleh pengrajin Bantul.',
+                'harga' => 350000,
+                'stok' => 18,
+                'berat_gram' => 250,
+                'foto_utama' => 'batik-parang.webp',
+            ],
+            [
+                'umkm' => 'Griya Batik Sekar',
+                'kategori' => 'batik-dan-tekstil',
+                'nama' => 'Batik Semen Rama',
+                'slug' => 'batik-semen-rama',
+                'deskripsi' => 'Kain batik tulis motif semen rama yang sarat filosofi harmoni alam semesta dan keluhuran budi.',
+                'cerita' => 'Motif semen yang sarat makna filosofis tentang kehidupan yang semi atau tumbuh. Cocok untuk acara formal.',
+                'harga' => 400000,
+                'stok' => 15,
+                'berat_gram' => 250,
+                'foto_utama' => 'batik-semen-rama.jpg',
+            ],
+            [
+                'umkm' => 'Griya Batik Sekar',
+                'kategori' => 'batik-dan-tekstil',
+                'nama' => 'Batik Nitik',
+                'slug' => 'batik-nitik',
+                'deskripsi' => 'Kain batik tradisional dengan motif geometris nitik menyerupai anyaman tenun yang dibuat dengan canting cawuk.',
+                'cerita' => 'Teknik membatik unik yang menghasilkan motif geometris kecil-kecil menyerupai tenun. Klasik dan elegan.',
+                'harga' => 300000,
+                'stok' => 22,
+                'berat_gram' => 250,
+                'foto_utama' => 'batik-nitik.jpg',
+            ],
+            [
+                'umkm' => 'Griya Batik Sekar',
+                'kategori' => 'batik-dan-tekstil',
+                'nama' => 'Batik Truntum',
+                'slug' => 'batik-truntum',
+                'deskripsi' => 'Kain batik bermotif kuntum bunga tanjung bertaburan pada dasar gelap, melambangkan ketulusan cinta abadi.',
+                'cerita' => 'Motif truntum yang bermakna cinta yang tumbuh kembali. Sering digunakan dalam prosesi pernikahan adat Jawa.',
+                'harga' => 320000,
+                'stok' => 16,
+                'berat_gram' => 250,
+                'foto_utama' => 'batik-truntum.jpeg',
+            ],
+
             // UMKM: Perak Arum (1 produk)
             [
                 'umkm' => 'Perak Arum',
@@ -302,14 +352,38 @@ class DatabaseSeeder extends Seeder
             ],
         ];
 
-        foreach ($productsData as $item) {
-            $fotoUtama = null;
-            $sourceImage = $seedImagesDir . '/' . $item['slug'] . '.jpg';
+        $fotoProdukDir = public_path('img/foto_produk');
 
-            if (File::exists($sourceImage)) {
-                $destPath = 'products/' . $item['slug'] . '.jpg';
-                Storage::disk('public')->put($destPath, File::get($sourceImage));
-                $fotoUtama = $item['slug'] . '.jpg';
+        $sourceMap = [
+            'kain-batik-tulis-kawung.jpg' => 'Batik-Kawung.jpg',
+            'kemeja-batik-cap.jpg' => 'Kemeja-Batik-Cap.jpg',
+            'blangkon.jpg' => 'Blangkon.jpeg',
+            'cincin-perak-filigri-kotagede.jpg' => 'cincin filigri kotagede.jpeg',
+            'vas-gerabah-kasongan.jpg' => 'Vas gerabah kasongan.jpeg',
+            'wayang-kulit-mini.jpg' => 'wayang kulit.jpg',
+            'tas-anyaman-mendong.jpg' => 'Anyaman mendong.jpeg',
+            'bakpia-pathok-isi-20.jpg' => 'Bakpia pathok.jpeg',
+            'gudeg-kaleng.jpg' => 'Gudeg kaleng.jpeg',
+            'geplak-bantul.jpg' => 'Geplak bantul.jpeg',
+            'yangko.jpg' => 'Yangko.jpeg',
+            'batik-parang.webp' => 'Batik-Parang.webp',
+            'batik-semen-rama.jpg' => 'Batik-Semen-Rama.jpg',
+            'batik-nitik.jpg' => 'Batik-Nitik.jpg',
+            'batik-truntum.jpeg' => 'Batik-Truntum.jpeg',
+        ];
+
+        foreach ($productsData as $item) {
+            // Field foto_utama terisi {slug}.jpg atau ekstensi khusus (.webp/.jpeg) sesuai instruksi Mil
+            $fotoUtama = $item['foto_utama'] ?? ($item['slug'] . '.jpg');
+
+            // Salin foto dari folder sumber public/img/foto_produk atau seeders ke storage jika tersedia
+            if (isset($sourceMap[$fotoUtama])) {
+                $sourceFile = $fotoProdukDir . '/' . $sourceMap[$fotoUtama];
+                if (File::exists($sourceFile)) {
+                    Storage::disk('public')->put('products/' . $fotoUtama, File::get($sourceFile));
+                }
+            } elseif (File::exists($seedImagesDir . '/' . $fotoUtama)) {
+                Storage::disk('public')->put('products/' . $fotoUtama, File::get($seedImagesDir . '/' . $fotoUtama));
             }
 
             Product::updateOrCreate(

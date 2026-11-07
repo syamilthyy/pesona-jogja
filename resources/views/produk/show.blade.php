@@ -186,20 +186,47 @@
 
                     <!-- Tombol Aksi & Bantuan Sesuai Instruksi Mil -->
                     <div class="pt-4 border-t border-line/60">
-                        <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
                             @if($product->stok > 0)
-                                <form action="{{ route('keranjang.store') }}" method="POST" class="w-full sm:flex-1 flex items-center gap-2">
+                                <form action="{{ route('keranjang.store') }}" method="POST" class="w-full sm:flex-1 flex items-center gap-3">
                                     @csrf
                                     <input type="hidden" name="product_id" value="{{ $product->id }}">
                                     
-                                    <div class="flex items-center rounded-lg bg-surface-2 border border-line px-2 py-1.5 shrink-0">
-                                        <label for="qty" class="text-xs text-teks-redup mr-2 hidden sm:inline">Jumlah:</label>
-                                        <input type="number" id="qty" name="qty" value="1" min="1" max="{{ $product->stok }}"
-                                               class="w-14 bg-surface text-center text-teks font-bold text-sm py-1 rounded border border-line focus:outline-none focus:border-emas">
+                                    <!-- Pengatur Jumlah Produk Kustom (Minimalis Rounded Sesuai Referensi) -->
+                                    <div class="inline-flex items-center rounded-xl bg-surface-2 border border-line overflow-hidden shrink-0 h-11 sm:h-12 select-none shadow-inner"
+                                         role="group"
+                                         aria-label="Pilih jumlah produk">
+                                        <button type="button"
+                                                id="btn-minus"
+                                                aria-label="Kurangi jumlah"
+                                                class="w-10 sm:w-11 h-full flex items-center justify-center text-teks-redup hover:text-emas hover:bg-surface/80 active:bg-surface transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed focus:outline-none">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M20 12H4" />
+                                            </svg>
+                                        </button>
+
+                                        <input type="number"
+                                               id="qty"
+                                               name="qty"
+                                               value="1"
+                                               min="1"
+                                               max="{{ $product->stok }}"
+                                               readonly
+                                               class="w-11 sm:w-12 h-full bg-surface border-x border-line text-center text-sm font-bold text-teks focus:outline-none select-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none cursor-default"
+                                               aria-live="polite">
+
+                                        <button type="button"
+                                                id="btn-plus"
+                                                aria-label="Tambah jumlah"
+                                                class="w-10 sm:w-11 h-full flex items-center justify-center text-teks-redup hover:text-emas hover:bg-surface/80 active:bg-surface transition-colors cursor-pointer disabled:opacity-30 disabled:cursor-not-allowed focus:outline-none">
+                                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4" />
+                                            </svg>
+                                        </button>
                                     </div>
 
                                     <button type="submit"
-                                            class="flex-1 px-5 py-3 rounded-lg bg-emas hover:bg-[#E2B755] text-bg font-semibold text-xs sm:text-sm flex items-center justify-center space-x-2 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-emas focus:ring-offset-2 focus:ring-offset-bg cursor-pointer">
+                                            class="flex-1 h-11 sm:h-12 px-5 rounded-xl bg-emas hover:bg-[#E2B755] text-bg font-semibold text-xs sm:text-sm flex items-center justify-center space-x-2 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-emas focus:ring-offset-2 focus:ring-offset-bg cursor-pointer whitespace-nowrap">
                                         <svg class="w-4 h-4 text-bg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                                         </svg>
@@ -209,7 +236,7 @@
                             @else
                                 <button type="button"
                                         disabled
-                                        class="w-full sm:flex-1 px-5 py-3 rounded-lg bg-surface-2 text-teks-redup/50 border border-line cursor-not-allowed text-xs sm:text-sm font-medium flex items-center justify-center space-x-2 select-none shadow-none">
+                                        class="w-full sm:flex-1 h-11 sm:h-12 px-5 rounded-xl bg-surface-2 text-teks-redup/50 border border-line cursor-not-allowed text-xs sm:text-sm font-medium flex items-center justify-center space-x-2 select-none shadow-none">
                                     <svg class="w-4 h-4 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                                     </svg>
@@ -221,7 +248,7 @@
                             <a href="https://wa.me/?text={{ urlencode('Halo Layanan Pelanggan ' . config('daerah.nama_platform') . ', saya ingin bertanya mengenai produk: ' . $product->nama . ' (Kode: ' . $product->slug . ')') }}"
                                target="_blank"
                                rel="noopener noreferrer"
-                               class="w-full sm:w-auto px-5 py-3 rounded-lg bg-surface hover:bg-surface-2 text-emas hover:text-teks border border-line hover:border-emas text-xs sm:text-sm font-medium flex items-center justify-center space-x-2 transition-colors">
+                               class="w-full sm:w-auto h-11 sm:h-12 px-4 rounded-xl bg-surface hover:bg-surface-2 text-emas hover:text-teks border border-line hover:border-emas text-xs sm:text-sm font-medium flex items-center justify-center space-x-2 transition-colors whitespace-nowrap">
                                 <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                                 </svg>
@@ -259,4 +286,44 @@
             @endif
         </div>
     </div>
+
+    @if($product->stok > 0)
+        <!-- Script Interaksi Jumlah Produk Kustom Minimalis -->
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                const btnMinus = document.getElementById('btn-minus');
+                const btnPlus = document.getElementById('btn-plus');
+                const qtyInput = document.getElementById('qty');
+
+                if (btnMinus && btnPlus && qtyInput) {
+                    const maxStock = parseInt(qtyInput.getAttribute('max')) || 1;
+                    const minQty = 1;
+
+                    function updateButtons() {
+                        const currentVal = parseInt(qtyInput.value) || 1;
+                        btnMinus.disabled = (currentVal <= minQty);
+                        btnPlus.disabled = (currentVal >= maxStock);
+                    }
+
+                    btnMinus.addEventListener('click', function () {
+                        let currentVal = parseInt(qtyInput.value) || 1;
+                        if (currentVal > minQty) {
+                            qtyInput.value = currentVal - 1;
+                            updateButtons();
+                        }
+                    });
+
+                    btnPlus.addEventListener('click', function () {
+                        let currentVal = parseInt(qtyInput.value) || 1;
+                        if (currentVal < maxStock) {
+                            qtyInput.value = currentVal + 1;
+                            updateButtons();
+                        }
+                    });
+
+                    updateButtons();
+                }
+            });
+        </script>
+    @endif
 </x-layouts.app>

@@ -90,8 +90,8 @@
                                 <!-- Foto Produk & Info Utama -->
                                 <div class="flex items-start sm:items-center space-x-4 flex-1 min-w-0">
                                     <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-lg bg-surface-2 border border-line overflow-hidden shrink-0 flex items-center justify-center">
-                                        @if($item->product->foto_utama)
-                                            <img src="{{ asset('storage/' . $item->product->foto_utama) }}"
+                                        @if($item->product->foto_url)
+                                            <img src="{{ $item->product->foto_url }}"
                                                  alt="{{ $item->product->nama }}"
                                                  class="w-full h-full object-cover">
                                         @else

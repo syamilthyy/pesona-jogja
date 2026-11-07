@@ -66,8 +66,11 @@ class Product extends Model
 
     public function getFotoUrlAttribute(): ?string
     {
-        if ($this->foto_utama && Storage::disk('public')->exists('products/' . $this->foto_utama)) {
-            return asset('storage/products/' . $this->foto_utama);
+        if ($this->foto_utama) {
+            $relativePath = 'products/' . $this->foto_utama;
+            if (Storage::disk('public')->exists($relativePath) || file_exists(public_path('storage/' . $relativePath))) {
+                return asset('storage/' . $relativePath);
+            }
         }
 
         return null;
