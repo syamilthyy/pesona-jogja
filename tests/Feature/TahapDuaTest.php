@@ -90,9 +90,8 @@ class TahapDuaTest extends TestCase
         $response->assertSee($product->umkmProfile->nama_usaha);
         $response->assertSee('Mitra Resmi ' . config('daerah.dinas'));
 
-        // Tombol Tambah ke Keranjang harus dinonaktifkan dengan keterangan "segera hadir"
-        $response->assertSee('Tambah ke Keranjang (Segera Hadir)');
-        $response->assertSee('disabled');
+        // Tombol Tambah ke Keranjang aktif pada Tahap 3
+        $response->assertSee('Tambah ke Keranjang');
 
         // Tombol bantuan WA harus memuat nilai kontak_dinas
         $response->assertSee(config('daerah.kontak_dinas.telepon'));

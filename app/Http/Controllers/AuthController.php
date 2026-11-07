@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\CartService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -26,6 +27,9 @@ class AuthController extends Controller
      */
     public function login(Request $request)
     {
+        // Baca keranjang tamu sebelum apapun yang mengubah session
+        $guestCart = $request->session()->get('cart', []);
+
         $credentials = $request->validate([
             'email' => ['required', 'string', 'email'],
             'password' => ['required', 'string'],
@@ -41,6 +45,12 @@ class AuthController extends Controller
             $request->session()->regenerate();
 
             $user = Auth::user();
+
+            // Gabungkan keranjang tamu ke keranjang akun jika ada
+            if (!empty($guestCart)) {
+                app(CartService::class)->mergeCartArray($user, $guestCart);
+            }
+
             return redirect()->intended(route('home'))
                 ->with('success', "Selamat datang kembali, {$user->name}!");
         }
@@ -69,6 +79,9 @@ class AuthController extends Controller
      */
     public function register(Request $request)
     {
+        // Baca keranjang tamu sebelum apapun yang mengubah session
+        $guestCart = $request->session()->get('cart', []);
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
@@ -95,9 +108,14 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
+        // Gabungkan keranjang tamu ke keranjang akun jika ada
+        if (!empty($guestCart)) {
+            app(CartService::class)->mergeCartArray($user, $guestCart);
+        }
+
         $platform = config('daerah.nama_platform', 'Pesona Jogja');
 
-        return redirect()->route('home')
+        return redirect()->intended(route('home'))
             ->with('success', "Pendaftaran berhasil! Selamat datang di {$platform}.");
     }
 

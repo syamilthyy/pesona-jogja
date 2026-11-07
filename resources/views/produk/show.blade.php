@@ -187,15 +187,35 @@
                     <!-- Tombol Aksi & Bantuan Sesuai Instruksi Mil -->
                     <div class="pt-4 border-t border-line/60">
                         <div class="flex flex-col sm:flex-row gap-3">
-                            <!-- Tombol Tambah ke Keranjang: Dinonaktifkan dengan Keterangan "Segera Hadir" (Instruksi Mil 2) -->
-                            <button type="button"
-                                    disabled
-                                    class="w-full sm:flex-1 px-5 py-3 rounded-lg bg-surface-2 text-teks-redup/60 border border-line cursor-not-allowed text-xs sm:text-sm font-medium flex items-center justify-center space-x-2 select-none shadow-none">
-                                <svg class="w-4 h-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-                                </svg>
-                                <span>Tambah ke Keranjang (Segera Hadir)</span>
-                            </button>
+                            @if($product->stok > 0)
+                                <form action="{{ route('keranjang.store') }}" method="POST" class="w-full sm:flex-1 flex items-center gap-2">
+                                    @csrf
+                                    <input type="hidden" name="product_id" value="{{ $product->id }}">
+                                    
+                                    <div class="flex items-center rounded-lg bg-surface-2 border border-line px-2 py-1.5 shrink-0">
+                                        <label for="qty" class="text-xs text-teks-redup mr-2 hidden sm:inline">Jumlah:</label>
+                                        <input type="number" id="qty" name="qty" value="1" min="1" max="{{ $product->stok }}"
+                                               class="w-14 bg-surface text-center text-teks font-bold text-sm py-1 rounded border border-line focus:outline-none focus:border-emas">
+                                    </div>
+
+                                    <button type="submit"
+                                            class="flex-1 px-5 py-3 rounded-lg bg-emas hover:bg-[#E2B755] text-bg font-semibold text-xs sm:text-sm flex items-center justify-center space-x-2 transition-colors shadow-sm focus:outline-none focus:ring-2 focus:ring-emas focus:ring-offset-2 focus:ring-offset-bg cursor-pointer">
+                                        <svg class="w-4 h-4 text-bg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                                        </svg>
+                                        <span>Tambah ke Keranjang</span>
+                                    </button>
+                                </form>
+                            @else
+                                <button type="button"
+                                        disabled
+                                        class="w-full sm:flex-1 px-5 py-3 rounded-lg bg-surface-2 text-teks-redup/50 border border-line cursor-not-allowed text-xs sm:text-sm font-medium flex items-center justify-center space-x-2 select-none shadow-none">
+                                    <svg class="w-4 h-4 opacity-40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
+                                    </svg>
+                                    <span>Stok Habis</span>
+                                </button>
+                            @endif
 
                             <!-- Tombol Bantuan Layanan / WhatsApp Memakai Nilai Kontak Dinas (Instruksi Mil 3) -->
                             <a href="https://wa.me/?text={{ urlencode('Halo Layanan Pelanggan ' . config('daerah.nama_platform') . ', saya ingin bertanya mengenai produk: ' . $product->nama . ' (Kode: ' . $product->slug . ')') }}"
@@ -208,9 +228,6 @@
                                 <span>Bantuan Layanan: {{ config('daerah.kontak_dinas.telepon') }}</span>
                             </a>
                         </div>
-                        <span class="block text-[11px] text-teks-redup/70 mt-2 text-center sm:text-left">
-                            Fitur transaksi pemesanan dan checkout bertahap akan aktif pada Tahap 3.
-                        </span>
                     </div>
                 </div>
             </div>

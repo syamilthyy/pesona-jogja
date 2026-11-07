@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\PesananController;
 use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\UmkmController;
 use App\Models\Category;
@@ -35,6 +38,23 @@ Route::get('/produk/{slug}', [ProdukController::class, 'show'])->name('produk.sh
 
 // Profil UMKM
 Route::get('/umkm/{id}', [UmkmController::class, 'show'])->name('umkm.show');
+
+// Keranjang Belanja (Publik/Tamu & Pengguna Login)
+Route::get('/keranjang', [CartController::class, 'index'])->name('keranjang.index');
+Route::post('/keranjang', [CartController::class, 'store'])->name('keranjang.store');
+Route::patch('/keranjang/{productId}', [CartController::class, 'update'])->name('keranjang.update');
+Route::delete('/keranjang/{productId}', [CartController::class, 'destroy'])->name('keranjang.destroy');
+
+// Checkout Pembayaran (Validasi Tamu & Role Pembeli)
+Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
+Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+
+// Riwayat & Detail Pesanan (Khusus Pengguna Login)
+Route::middleware('auth')->group(function () {
+    Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
+    Route::get('/pesanan/{kode}', [PesananController::class, 'show'])->name('pesanan.show');
+    Route::post('/pesanan/{kode}/bayar', [PesananController::class, 'bayar'])->name('pesanan.bayar');
+});
 
 // Halaman Informasi Kemitraan UMKM (Statis)
 Route::get('/mitra', function () {

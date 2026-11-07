@@ -49,17 +49,24 @@
                     <a href="{{ route('mitra') }}" class="text-teks-redup hover:text-emas transition-colors {{ request()->routeIs('mitra') ? 'text-emas font-semibold' : '' }}">
                         Jadi Mitra UMKM
                     </a>
+                    @auth
+                        @if (Auth::user()->isPembeli())
+                            <a href="{{ route('pesanan.index') }}" class="text-teks-redup hover:text-emas transition-colors {{ request()->routeIs('pesanan.*') ? 'text-emas font-semibold' : '' }}">
+                                Pesanan Saya
+                            </a>
+                        @endif
+                    @endauth
                 </nav>
 
                 <!-- Sisi Kanan: Keranjang & Masuk/Status Akun -->
                 <div class="flex items-center space-x-2 sm:space-x-4">
                     <!-- Icon Keranjang -->
-                    <a href="#keranjang" aria-label="Keranjang Belanja" class="relative p-2 text-teks-redup hover:text-emas transition-colors focus:outline-none focus:ring-2 focus:ring-emas rounded-lg">
+                    <a href="{{ route('keranjang.index') }}" aria-label="Keranjang Belanja" class="relative p-2 text-teks-redup hover:text-emas transition-colors focus:outline-none focus:ring-2 focus:ring-emas rounded-lg">
                         <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                         </svg>
                         <span class="absolute top-1 right-1 w-4 h-4 bg-marun text-white text-[10px] font-bold rounded-full flex items-center justify-center">
-                            0
+                            {{ $cartCount ?? 0 }}
                         </span>
                     </a>
 
