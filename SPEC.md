@@ -68,6 +68,16 @@ Aturan akses pembeli (sudah diputuskan Mil): tamu boleh menjelajah katalog, meli
 
 Aturan checkout: ongkir dari zona yang dipilih (`config/daerah.php`), subsidi = `subsidi_persen` dari ongkir, `total = subtotal + ongkir - subsidi`. Pembayaran **hanya simulasi**; tidak ada gateway atau API ongkir. Stok berkurang saat order dibuat dan dikembalikan kalau dibatalkan. Gunakan transaksi database.
 
+**Detail Tahap 3 (keranjang dan checkout), sudah diputuskan Mil:**
+- Keranjang tamu disimpan di session dan digabung ke `cart_items` saat login atau daftar (qty digabung, dibatasi stok). Qty tidak boleh melebihi stok. Header menampilkan jumlah item yang benar. Halaman `/keranjang`: ubah qty, hapus item, subtotal, dan empty state berornamen gunungan.
+- Tombol "Tambah ke Keranjang" di detail produk aktif (menggantikan "Segera Hadir"); nonaktif hanya jika stok 0.
+- Checkout wajib login. Tamu yang menekan checkout diarahkan ke `/masuk` dengan pesan jelas dan kembali ke checkout setelah masuk atau daftar. Hanya role `pembeli` yang boleh checkout; role lain melihat pesan "Gunakan akun pembeli untuk berbelanja".
+- Form checkout: nama penerima, telepon, alamat, zona pengiriman (dari `config/daerah.php`). Ringkasan: subtotal, ongkir, subsidi (`subsidi_persen` x ongkir), total. **Hitung ulang di server** saat order dibuat; jangan percaya angka dari browser. JavaScript biasa boleh dipakai untuk memperbarui ringkasan saat zona diganti (tanpa paket baru).
+- Pembuatan order dalam satu transaksi database: kode `PJ-YYYYMMDD-XXXX` unik, status `menunggu_bayar`, `order_items` berisi snapshot nama dan harga, stok berkurang, keranjang dikosongkan. Jika stok tidak cukup saat checkout, batalkan transaksi dan tampilkan pesan jelas.
+- `/pesanan` (riwayat milik pembeli yang login) dan `/pesanan/{kode}` (detail; hanya pemilik yang boleh melihat). Tombol "Bayar (simulasi)" mengubah status ke `dikemas` dan mengisi `dibayar_pada`, dengan keterangan bahwa pembayaran hanya simulasi.
+- **Pembatalan pesanan tidak dibuat di Tahap 3.**
+- Tulis `TahapTigaTest`: keranjang tamu, penggabungan saat login, perhitungan subsidi (contoh: produk Rp450.000 + ongkir Pulau Jawa Rp20.000 - subsidi Rp10.000 = Rp460.000), stok berkurang, akses pesanan milik orang lain ditolak, bayar simulasi. Semua tes lama harus tetap lulus.
+
 Halaman produk dan beranda wajib menampilkan elemen yang menghubungkan ke ide bisnis: badge "Mitra Resmi Pemda" / "Terkurasi {dinas}", info subsidi ongkir, blok cerita budaya, slot banner sponsor BUMD, dan tombol bantuan layanan pelanggan (boleh tautan ke WhatsApp/placeholder).
 
 ## 6. Desain: tema gelap dengan ornamen Jawa
