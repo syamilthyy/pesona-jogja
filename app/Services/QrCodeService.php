@@ -375,7 +375,7 @@ class QrCodeService
         $rectsJoined = implode('', $rects);
 
         return <<<SVG
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {$totalSize} {$totalSize}" width="{$size}" height="{$size}" class="w-full h-auto">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {$totalSize} {$totalSize}" width="100%" height="100%" class="w-full h-full block" shape-rendering="crispEdges">
     <rect width="100%" height="100%" fill="{$lightColor}" />
     {$rectsJoined}
 </svg>

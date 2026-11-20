@@ -81,7 +81,7 @@ class PesananController extends Controller
         $qrisSvg = QrCodeService::generateSvg($qrisUrl, 220);
 
         // Hitung sisa detik untuk countdown timer
-        $sisaDetik = $order->batas_bayar_pada ? max(0, now()->diffInSeconds($order->batas_bayar_pada, false)) : 0;
+        $sisaDetik = $order->batas_bayar_pada ? max(0, (int) round(now()->diffInSeconds($order->batas_bayar_pada, false))) : 0;
 
         return view('pesanan.show', compact('order', 'qrisUrl', 'qrisSvg', 'sisaDetik'));
     }

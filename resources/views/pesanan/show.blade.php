@@ -98,25 +98,25 @@
                             </div>
                         </div>
 
-                        <!-- Grid Konten QRIS: Kiri QR Code, Kanan Panduan & Tombol -->
-                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center pt-6">
+                        <!-- Konten QRIS: Kiri QR Code Tetap, Kanan Panduan & Tombol (flex-1 min-w-0) -->
+                        <div class="flex flex-col sm:flex-row items-center sm:items-start gap-6 pt-6">
                             
-                            <!-- Kolom QR Code (5 kolom) -->
-                            <div class="md:col-span-5 flex flex-col items-center justify-center">
-                                <div class="bg-white p-3 rounded-2xl shadow-2xl border-4 border-emas/40 w-52 sm:w-60 h-52 sm:h-60 flex items-center justify-center">
+                            <!-- Kolom QR Code Ukuran Tetap -->
+                            <div class="flex flex-col items-center shrink-0">
+                                <div class="w-44 h-44 shrink-0 bg-white p-3 rounded-xl shadow-lg border-2 border-emas/40 flex items-center justify-center">
                                     {!! $qrisSvg !!}
                                 </div>
-                                <span class="mt-2 text-[11px] font-mono text-teks-redup">Scan via Aplikasi Mobile Banking / E-Wallet</span>
+                                <span class="mt-2 text-[11px] font-mono text-teks-redup text-center">Scan via Mobile Banking / E-Wallet</span>
                             </div>
 
-                            <!-- Kolom Panduan & Aksi (7 kolom) -->
-                            <div class="md:col-span-7 space-y-4">
+                            <!-- Kolom Panduan & Aksi (flex-1 min-w-0) -->
+                            <div class="flex-1 min-w-0 space-y-4 w-full">
                                 <div>
                                     <h3 class="text-base font-serif font-bold text-emas mb-1 flex items-center">
-                                        <svg class="w-5 h-5 mr-1.5 text-emas" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg class="w-5 h-5 mr-1.5 text-emas shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
                                         </svg>
-                                        Pindai QR dengan Kamera HP Anda
+                                        <span>Pindai QR dengan Kamera HP Anda</span>
                                     </h3>
                                     <p class="text-xs text-teks-redup leading-relaxed">
                                         Buka kamera HP atau aplikasi scanner QR Anda untuk membuka halaman konfirmasi pembayaran instan. <em>Pastikan HP dan laptop Anda berada dalam jaringan Wi-Fi lokal yang sama.</em>
@@ -124,8 +124,8 @@
                                 </div>
 
                                 <div class="p-3.5 rounded-xl bg-[#0F0D0C] border border-line text-xs space-y-1 font-mono">
-                                    <div class="flex justify-between text-teks-redup">
-                                        <span>Total Tagihan:</span>
+                                    <div class="flex justify-between items-center text-teks-redup">
+                                        <span class="shrink-0">Total Tagihan:</span>
                                         <span class="font-bold text-emas text-sm">Rp{{ number_format($order->total, 0, ',', '.') }}</span>
                                     </div>
                                     <div class="text-[10px] text-emerald-400">
@@ -134,20 +134,20 @@
                                 </div>
 
                                 <!-- Aksi Pilihan -->
-                                <div class="flex flex-col sm:flex-row items-center gap-2 pt-1">
+                                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
                                     <a href="{{ $qrisUrl }}"
                                        target="_blank"
-                                       class="w-full sm:flex-1 py-2.5 px-4 bg-emas hover:bg-[#c2963d] text-bg font-bold text-xs rounded-xl shadow transition-all text-center flex items-center justify-center space-x-1.5">
-                                        <svg class="w-4 h-4 text-bg" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                       class="flex-1 min-w-0 py-2.5 px-4 bg-emas hover:bg-[#c2963d] text-bg font-bold text-xs rounded-xl shadow transition-all text-center flex items-center justify-center space-x-1.5 whitespace-nowrap">
+                                        <svg class="w-4 h-4 text-bg shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
                                         </svg>
                                         <span>Buka Halaman Simulasi Bayar</span>
                                     </a>
 
-                                    <form action="{{ route('pesanan.bayar', $order->kode) }}" method="POST" class="w-full sm:w-auto">
+                                    <form action="{{ route('pesanan.bayar', $order->kode) }}" method="POST" class="shrink-0">
                                         @csrf
                                         <button type="submit"
-                                                class="w-full py-2.5 px-4 bg-surface hover:bg-line text-teks text-xs font-semibold rounded-xl border border-line transition-all">
+                                                class="w-full sm:w-auto py-2.5 px-4 bg-surface hover:bg-line text-teks text-xs font-semibold rounded-xl border border-line transition-all whitespace-nowrap">
                                             Bayar (Simulasi Cepat)
                                         </button>
                                     </form>
@@ -155,7 +155,7 @@
 
                                 <div class="flex items-center justify-between text-[11px] text-teks-redup pt-1">
                                     <span class="flex items-center">
-                                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping mr-1.5"></span>
+                                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping mr-1.5 shrink-0"></span>
                                         Deteksi lunas otomatis aktif...
                                     </span>
                                     <button type="button"
@@ -217,59 +217,65 @@
                 @endif
             </div>
 
-            <!-- Grid 2 Kolom: Informasi Pengiriman & Rincian Pembayaran -->
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
+            <!-- Grid 2 Kolom: Informasi Pengiriman & Rincian Pembayaran (grid-cols-1 md:grid-cols-2 gap-6) -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                 <!-- Data Penerima -->
-                <div class="lg:col-span-6 bg-surface rounded-2xl border border-line p-5 sm:p-6 text-xs space-y-3 shadow">
+                <div class="bg-surface rounded-2xl border border-line p-5 sm:p-6 text-xs space-y-3.5 shadow">
                     <h2 class="text-xs font-semibold text-emas uppercase tracking-wider pb-2 border-b border-line flex items-center space-x-1.5">
-                        <svg class="w-4 h-4 text-emas" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-emas shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
                         <span>Tujuan Pengiriman</span>
                     </h2>
-                    <div>
-                        <span class="text-teks-redup block">Nama Penerima</span>
-                        <span class="font-bold text-teks text-sm">{{ $order->nama_penerima }}</span>
-                    </div>
-                    <div>
-                        <span class="text-teks-redup block">Nomor Telepon</span>
-                        <span class="font-mono text-teks">{{ $order->telepon }}</span>
-                    </div>
-                    <div>
-                        <span class="text-teks-redup block">Zona Pengiriman</span>
-                        <span class="font-medium text-emas">{{ $order->zona_kirim }}</span>
-                    </div>
-                    <div>
-                        <span class="text-teks-redup block">Alamat Lengkap</span>
-                        <p class="text-teks leading-relaxed mt-0.5">{{ $order->alamat }}</p>
+                    <div class="space-y-2.5">
+                        <div class="flex justify-between items-center py-1 border-b border-line/30 gap-2">
+                            <span class="text-teks-redup shrink-0">Nama Penerima</span>
+                            <span class="font-bold text-teks text-sm text-right truncate">{{ $order->nama_penerima }}</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1 border-b border-line/30 gap-2">
+                            <span class="text-teks-redup shrink-0">Nomor Telepon</span>
+                            <span class="font-mono text-teks text-right">{{ $order->telepon }}</span>
+                        </div>
+                        <div class="flex justify-between items-center py-1 border-b border-line/30 gap-2">
+                            <span class="text-teks-redup shrink-0">Zona Pengiriman</span>
+                            <span class="font-medium text-emas text-right">{{ $order->zona_kirim }}</span>
+                        </div>
+                        <div class="pt-1">
+                            <span class="text-teks-redup block mb-1">Alamat Lengkap</span>
+                            <p class="text-teks leading-relaxed bg-surface-2 p-3 rounded-xl border border-line/40 text-xs">{{ $order->alamat }}</p>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Rincian Biaya & Subsidi -->
-                <div class="lg:col-span-6 bg-surface rounded-2xl border border-line p-5 sm:p-6 text-xs space-y-3 shadow">
-                    <h2 class="text-xs font-semibold text-emas uppercase tracking-wider pb-2 border-b border-line flex items-center space-x-1.5">
-                        <svg class="w-4 h-4 text-emas" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span>Rincian Finansial & Subsidi B2G2C</span>
-                    </h2>
-                    <div class="flex justify-between py-1 text-teks-redup">
-                        <span>Subtotal Produk</span>
-                        <span class="font-mono text-teks">Rp{{ number_format($order->subtotal, 0, ',', '.') }}</span>
-                    </div>
-                    <div class="flex justify-between py-1 text-teks-redup">
-                        <span>Ongkos Kirim Standar</span>
-                        <span class="font-mono text-teks">Rp{{ number_format($order->ongkir, 0, ',', '.') }}</span>
-                    </div>
-                    <div class="flex justify-between py-1.5 text-emerald-400 bg-emerald-950/20 px-3 rounded-xl border border-emerald-800/30">
-                        <div>
-                            <span class="font-semibold block">Subsidi Logistik Pemda</span>
-                            <span class="text-[10px] text-teks-redup">Mitra {{ config('daerah.sponsor', 'Bank BPD DIY') }}</span>
+                <div class="bg-surface rounded-2xl border border-line p-5 sm:p-6 text-xs space-y-3.5 shadow flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-xs font-semibold text-emas uppercase tracking-wider pb-2 border-b border-line flex items-center space-x-1.5">
+                            <svg class="w-4 h-4 text-emas shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                            <span>Rincian Biaya & Subsidi B2G2C</span>
+                        </h2>
+                        <div class="space-y-2 mt-3">
+                            <div class="flex justify-between items-center py-1 text-teks-redup">
+                                <span class="shrink-0">Subtotal Produk</span>
+                                <span class="font-mono text-teks">Rp{{ number_format($order->subtotal, 0, ',', '.') }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-1 text-teks-redup">
+                                <span class="shrink-0">Ongkos Kirim Standar</span>
+                                <span class="font-mono text-teks">Rp{{ number_format($order->ongkir, 0, ',', '.') }}</span>
+                            </div>
+                            <div class="flex justify-between items-center py-2 px-3 text-emerald-400 bg-emerald-950/30 rounded-xl border border-emerald-800/40">
+                                <div>
+                                    <span class="font-semibold block">Subsidi Logistik Pemda</span>
+                                    <span class="text-[10px] text-teks-redup">Mitra {{ config('daerah.sponsor', 'Bank BPD DIY') }}</span>
+                                </div>
+                                <span class="font-mono font-bold text-sm shrink-0">- Rp{{ number_format($order->subsidi_ongkir, 0, ',', '.') }}</span>
+                            </div>
                         </div>
-                        <span class="font-mono font-bold self-center">- Rp{{ number_format($order->subsidi_ongkir, 0, ',', '.') }}</span>
                     </div>
-                    <div class="flex justify-between pt-2 border-t-2 border-line text-sm">
+                    <div class="flex justify-between items-center pt-3 border-t-2 border-line text-sm mt-3">
                         <span class="font-bold text-teks">Total Pembayaran</span>
                         <span class="font-mono font-bold text-emas text-base">Rp{{ number_format($order->total, 0, ',', '.') }}</span>
                     </div>
@@ -342,8 +348,8 @@
 
         <!-- Script Polling Status & Countdown Timer -->
         <script>
-            // 1. Countdown Timer 24 Jam
-            let sisaDetik = {{ $sisaDetik }};
+            // 1. Countdown Timer 24 Jam (Selalu bilangan bulat tanpa pecahan desimal)
+            let sisaDetik = Math.max(0, Math.floor({{ (int) $sisaDetik }}));
             const timerEl = document.getElementById('countdown-timer');
 
             function updateTimerDisplay() {
@@ -357,9 +363,9 @@
 
                 const jam = Math.floor(sisaDetik / 3600);
                 const menit = Math.floor((sisaDetik % 3600) / 60);
-                const detik = sisaDetik % 60;
+                const detik = Math.floor(sisaDetik % 60);
 
-                const pad = (n) => String(n).padStart(2, '0');
+                const pad = (n) => String(Math.floor(n)).padStart(2, '0');
                 timerEl.innerText = `${pad(jam)} jam : ${pad(menit)} menit : ${pad(detik)} detik`;
                 sisaDetik--;
             }
