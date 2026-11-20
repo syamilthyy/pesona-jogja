@@ -16,8 +16,12 @@
             <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-start">
                 <!-- Avatar / Inisial Logo Profil -->
                 <div class="md:col-span-3 lg:col-span-2">
-                    <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-surface-2 border-2 border-emas/40 flex items-center justify-center text-emas font-serif font-bold text-3xl shadow-xl">
-                        {{ substr($umkm->nama_usaha, 0, 1) }}
+                    <div class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-surface-2 border-2 border-emas/40 overflow-hidden flex items-center justify-center text-emas font-serif font-bold text-3xl shadow-xl">
+                        @if ($umkm->logo_url)
+                            <img src="{{ $umkm->logo_url }}" alt="{{ $umkm->nama_usaha }}" class="w-full h-full object-cover">
+                        @else
+                            {{ substr($umkm->nama_usaha, 0, 1) }}
+                        @endif
                     </div>
                 </div>
 

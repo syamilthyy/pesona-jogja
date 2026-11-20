@@ -54,6 +54,10 @@
                             <a href="{{ route('pesanan.index') }}" class="text-teks-redup hover:text-emas transition-colors {{ request()->routeIs('pesanan.*') ? 'text-emas font-semibold' : '' }}">
                                 Pesanan Saya
                             </a>
+                        @elseif (Auth::user()->isPenjual())
+                            <a href="{{ route('penjual.dashboard') }}" class="text-teks-redup hover:text-emas transition-colors {{ request()->routeIs('penjual.*') ? 'text-emas font-semibold' : '' }}">
+                                Dasbor Toko
+                            </a>
                         @endif
                     @endauth
                 </nav>

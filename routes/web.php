@@ -3,6 +3,10 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\Penjual\DashboardController as PenjualDashboardController;
+use App\Http\Controllers\Penjual\PesananController as PenjualPesananController;
+use App\Http\Controllers\Penjual\ProdukController as PenjualProdukController;
+use App\Http\Controllers\Penjual\ProfilController as PenjualProfilController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\ProdukController;
 use App\Http\Controllers\UmkmController;
@@ -71,11 +75,26 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/keluar', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-// Rute dasbor sementara (diproteksi role, tidak ditautkan di beranda)
+// Rute Dasbor & Manajemen Penjual (Tahap 4)
 Route::middleware(['auth', 'role:penjual'])->prefix('penjual')->name('penjual.')->group(function () {
-    Route::get('/dasbor', function () {
-        return view('dashboard.penjual');
-    })->name('dashboard');
+    Route::get('/dasbor', [PenjualDashboardController::class, 'index'])->name('dashboard');
+
+    // CRUD Produk UMKM Penjual
+    Route::get('/produk', [PenjualProdukController::class, 'index'])->name('produk.index');
+    Route::get('/produk/tambah', [PenjualProdukController::class, 'create'])->name('produk.create');
+    Route::post('/produk', [PenjualProdukController::class, 'store'])->name('produk.store');
+    Route::get('/produk/{id}/ubah', [PenjualProdukController::class, 'edit'])->name('produk.edit');
+    Route::put('/produk/{id}', [PenjualProdukController::class, 'update'])->name('produk.update');
+    Route::delete('/produk/{id}', [PenjualProdukController::class, 'destroy'])->name('produk.destroy');
+
+    // Pesanan Masuk & Pengelolaan Status
+    Route::get('/pesanan', [PenjualPesananController::class, 'index'])->name('pesanan.index');
+    Route::get('/pesanan/{id}', [PenjualPesananController::class, 'show'])->name('pesanan.show');
+    Route::patch('/pesanan/{id}/status', [PenjualPesananController::class, 'updateStatus'])->name('pesanan.update-status');
+
+    // Pengelolaan Profil UMKM
+    Route::get('/profil', [PenjualProfilController::class, 'index'])->name('profil.index');
+    Route::put('/profil', [PenjualProfilController::class, 'update'])->name('profil.update');
 });
 
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
