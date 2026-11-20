@@ -75,15 +75,13 @@ class PesananController extends Controller
             $order->update(['batas_bayar_pada' => $order->created_at->addDay()]);
         }
 
-        // Siapkan URL & SVG QR Code menggunakan host saat ini (Wi-Fi IP/Domain laptop)
-        $baseUrl = request()->schemeAndHttpHost();
-        $qrisUrl = $baseUrl . route('qris.bayar', ['kode' => $order->kode, 'token' => $order->payment_token], false);
-        $qrisSvg = QrCodeService::generateSvg($qrisUrl, 220);
+        // Siapkan URL lengkap untuk QR Code QRIS
+        $qrisUrl = url()->route('qris.bayar', ['kode' => $order->kode, 'token' => $order->payment_token]);
 
         // Hitung sisa detik untuk countdown timer
         $sisaDetik = $order->batas_bayar_pada ? max(0, (int) round(now()->diffInSeconds($order->batas_bayar_pada, false))) : 0;
 
-        return view('pesanan.show', compact('order', 'qrisUrl', 'qrisSvg', 'sisaDetik'));
+        return view('pesanan.show', compact('order', 'qrisUrl', 'sisaDetik'));
     }
 
     /**

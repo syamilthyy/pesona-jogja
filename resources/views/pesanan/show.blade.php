@@ -103,8 +103,10 @@
                             
                             <!-- Kolom QR Code Ukuran Tetap -->
                             <div class="flex flex-col items-center shrink-0">
-                                <div class="w-44 h-44 shrink-0 bg-white p-3 rounded-xl shadow-lg border-2 border-emas/40 flex items-center justify-center">
-                                    {!! $qrisSvg !!}
+                                <div class="w-44 h-44 shrink-0 bg-white p-2.5 rounded-xl shadow-lg border-2 border-emas/40 flex items-center justify-center">
+                                    <canvas id="qris-canvas"
+                                            data-qr-url="{{ $qrisUrl }}"
+                                            class="w-full h-full block rounded-lg"></canvas>
                                 </div>
                                 <span class="mt-2 text-[11px] font-mono text-teks-redup text-center">Scan via Mobile Banking / E-Wallet</span>
                             </div>
@@ -386,6 +388,25 @@
                     })
                     .catch(err => console.log('Polling status error:', err));
             }, 2500);
+
+            // 3. Render QR Code menggunakan library qrcode terstandarisasi
+            function renderOrderQr() {
+                const canvas = document.getElementById('qris-canvas');
+                if (canvas && canvas.dataset.qrUrl) {
+                    if (typeof window.renderQrCode === 'function') {
+                        window.renderQrCode(canvas, canvas.dataset.qrUrl);
+                    } else if (window.QRCode) {
+                        window.QRCode.toCanvas(canvas, canvas.dataset.qrUrl, {
+                            width: 220,
+                            margin: 2,
+                            errorCorrectionLevel: 'M',
+                            color: { dark: '#000000', light: '#FFFFFF' }
+                        });
+                    }
+                }
+            }
+            renderOrderQr();
+            window.addEventListener('load', renderOrderQr);
         </script>
     @endif
 </x-layouts.app>
