@@ -1,5 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
+use App\Http\Controllers\Admin\KategoriController as AdminKategoriController;
+use App\Http\Controllers\Admin\PesananController as AdminPesananController;
+use App\Http\Controllers\Admin\ProdukController as AdminProdukController;
+use App\Http\Controllers\Admin\UmkmController as AdminUmkmController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CheckoutController;
@@ -9,6 +14,9 @@ use App\Http\Controllers\Penjual\ProdukController as PenjualProdukController;
 use App\Http\Controllers\Penjual\ProfilController as PenjualProfilController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\ProdukController;
+use App\Http\Controllers\Super\DaerahController as SuperDaerahController;
+use App\Http\Controllers\Super\DashboardController as SuperDashboardController;
+use App\Http\Controllers\Super\PenggunaController as SuperPenggunaController;
 use App\Http\Controllers\UmkmController;
 use App\Models\Category;
 use App\Models\Product;
@@ -97,14 +105,36 @@ Route::middleware(['auth', 'role:penjual'])->prefix('penjual')->name('penjual.')
     Route::put('/profil', [PenjualProfilController::class, 'update'])->name('profil.update');
 });
 
+// Rute Dasbor & Kurasi Admin Daerah / Dinas (Tahap 5)
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    Route::get('/dasbor', function () {
-        return view('dashboard.admin');
-    })->name('dashboard');
+    Route::get('/dasbor', [AdminDashboardController::class, 'index'])->name('dashboard');
+
+    // Pengawasan Profil UMKM Terdaftar
+    Route::get('/umkm', [AdminUmkmController::class, 'index'])->name('umkm.index');
+
+    // Kurasi Produk (Aktifkan / Nonaktifkan dari Katalog Publik)
+    Route::get('/produk', [AdminProdukController::class, 'index'])->name('produk.index');
+    Route::patch('/produk/{id}/toggle', [AdminProdukController::class, 'toggle'])->name('produk.toggle');
+
+    // Pemantauan Transaksi Pesanan & Subsidi Ongkir (Read-Only)
+    Route::get('/pesanan', [AdminPesananController::class, 'index'])->name('pesanan.index');
+    Route::get('/pesanan/{id}', [AdminPesananController::class, 'show'])->name('pesanan.show');
+
+    // Pengelolaan Kategori Produk
+    Route::get('/kategori', [AdminKategoriController::class, 'index'])->name('kategori.index');
+    Route::post('/kategori', [AdminKategoriController::class, 'store'])->name('kategori.store');
+    Route::put('/kategori/{id}', [AdminKategoriController::class, 'update'])->name('kategori.update');
+    Route::delete('/kategori/{id}', [AdminKategoriController::class, 'destroy'])->name('kategori.destroy');
 });
 
+// Rute Dasbor & Manajemen Super Admin Platform (Tahap 5)
 Route::middleware(['auth', 'role:super_admin'])->prefix('super')->name('super.')->group(function () {
-    Route::get('/dasbor', function () {
-        return view('dashboard.super');
-    })->name('dashboard');
+    Route::get('/dasbor', [SuperDashboardController::class, 'index'])->name('dashboard');
+
+    // Manajemen Pengguna & Hak Akses (Role)
+    Route::get('/pengguna', [SuperPenggunaController::class, 'index'])->name('pengguna.index');
+    Route::patch('/pengguna/{id}/role', [SuperPenggunaController::class, 'updateRole'])->name('pengguna.update-role');
+
+    // Daftar Mitra Daerah Skalabilitas Multi-Daerah (Statis)
+    Route::get('/daerah', [SuperDaerahController::class, 'index'])->name('daerah.index');
 });
