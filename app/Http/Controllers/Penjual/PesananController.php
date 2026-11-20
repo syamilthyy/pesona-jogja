@@ -4,15 +4,17 @@ namespace App\Http\Controllers\Penjual;
 
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\View\View;
 
 class PesananController extends Controller
 {
     /**
      * Tampilkan daftar pesanan yang berisi produk milik UMKM penjual.
      */
-    public function index(Request $request)
+    public function index(Request $request): View
     {
         $umkm = Auth::user()->umkmProfile;
 
@@ -50,7 +52,7 @@ class PesananController extends Controller
     /**
      * Tampilkan detail pesanan.
      */
-    public function show($id)
+    public function show(int $id): View
     {
         $umkm = Auth::user()->umkmProfile;
 
@@ -76,9 +78,9 @@ class PesananController extends Controller
     }
 
     /**
-     * Perbarui status alur pesanan (dikemas -> dikirim -> selesai).
+     * Perbarui status alur pesanan (dikemas -> dikirim [wajib kurir & resi] -> selesai).
      */
-    public function updateStatus(Request $request, $id)
+    public function updateStatus(Request $request, int $id): RedirectResponse
     {
         $umkm = Auth::user()->umkmProfile;
 
@@ -94,11 +96,22 @@ class PesananController extends Controller
             abort(403, 'Anda tidak memiliki hak akses untuk memperbarui pesanan ini.');
         }
 
-        $request->validate([
+        $rules = [
             'status' => ['required', 'in:dikemas,dikirim,selesai'],
-        ], [
+        ];
+
+        // Jika mengubah status menjadi dikirim, wajib isi ekspedisi kurir & nomor resi
+        if ($request->status === 'dikirim') {
+            $rules['kurir'] = ['required', 'string', 'max:50'];
+            $rules['no_resi'] = ['required', 'string', 'min:5', 'max:100'];
+        }
+
+        $request->validate($rules, [
             'status.required' => 'Status pesanan wajib dipilih.',
             'status.in' => 'Status pesanan yang dipilih tidak valid.',
+            'kurir.required' => 'Nama ekspedisi/kurir wajib diisi saat pesanan dikirim.',
+            'no_resi.required' => 'Nomor resi pengiriman wajib diisi saat pesanan dikirim.',
+            'no_resi.min' => 'Nomor resi pengiriman minimal 5 karakter.',
         ]);
 
         $targetStatus = $request->status;
@@ -130,6 +143,16 @@ class PesananController extends Controller
         }
 
         $order->status = $targetStatus;
+
+        if ($targetStatus === 'dikirim') {
+            $order->kurir = $request->kurir;
+            $order->no_resi = $request->no_resi;
+        }
+
+        if ($targetStatus === 'selesai') {
+            $order->selesai_pada = now();
+        }
+
         $order->save();
 
         $statusLabels = [
@@ -139,5 +162,38 @@ class PesananController extends Controller
         ];
 
         return back()->with('success', 'Status pesanan berhasil diperbarui menjadi "' . ($statusLabels[$targetStatus] ?? $targetStatus) . '".');
+    }
+
+    /**
+     * Batalkan pesanan oleh penjual (hanya saat menunggu_bayar atau dikemas).
+     */
+    public function batal(Request $request, int $id): RedirectResponse
+    {
+        $umkm = Auth::user()->umkmProfile;
+
+        if (!$umkm) {
+            abort(403, 'Profil UMKM tidak ditemukan.');
+        }
+
+        $order = Order::with('items')->findOrFail($id);
+
+        $hasItem = $order->items->contains('umkm_profile_id', $umkm->id);
+        if (!$hasItem) {
+            abort(403, 'Anda tidak memiliki hak akses untuk membatalkan pesanan ini.');
+        }
+
+        if (!in_array($order->status, ['menunggu_bayar', 'dikemas'], true)) {
+            return back()->with('error', 'Pesanan yang sudah dalam pengiriman atau selesai tidak dapat dibatalkan.');
+        }
+
+        $validated = $request->validate([
+            'alasan' => ['required', 'string', 'max:255'],
+        ], [
+            'alasan.required' => 'Alasan pembatalan pesanan wajib diisi oleh penjual.',
+        ]);
+
+        $order->batalkan("Dibatalkan oleh penjual ({$umkm->nama_usaha}): " . $validated['alasan']);
+
+        return back()->with('success', 'Pesanan berhasil dibatalkan dan stok produk telah dikembalikan ke katalog toko.');
     }
 }

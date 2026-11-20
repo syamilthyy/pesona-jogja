@@ -71,6 +71,18 @@
                     <dt class="text-teks-redup">Zona Pengiriman</dt>
                     <dd class="font-medium text-emas text-right">{{ $order->zona_kirim }}</dd>
                 </div>
+                @if ($order->kurir && $order->no_resi)
+                    <div class="flex justify-between py-2 border-b border-line/40 bg-surface-2/60 px-2.5 rounded-lg">
+                        <dt class="text-teks-redup">Ekspedisi & Resi</dt>
+                        <dd class="font-medium text-indigo-300 text-right">{{ $order->kurir }} - <span class="font-mono">{{ $order->no_resi }}</span></dd>
+                    </div>
+                @endif
+                @if ($order->alasan_batal)
+                    <div class="py-2 border-b border-line/40 bg-rose-950/20 px-2.5 rounded-lg text-rose-300">
+                        <dt class="font-semibold mb-0.5">Alasan Pembatalan:</dt>
+                        <dd class="text-xs leading-relaxed">{{ $order->alasan_batal }}</dd>
+                    </div>
+                @endif
                 <div class="flex justify-between py-2 border-b border-line/40">
                     <dt class="text-teks-redup">Akun Pembeli</dt>
                     <dd class="text-teks text-right">{{ $order->user->name ?? '-' }} ({{ $order->user->email ?? '-' }})</dd>

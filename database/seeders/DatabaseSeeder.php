@@ -86,6 +86,43 @@ class DatabaseSeeder extends Seeder
             );
         }
 
+        // Tambah contoh alamat pengiriman terstruktur untuk akun pembeli demo (SPEC_UAS)
+        \App\Models\UserAddress::updateOrCreate(
+            [
+                'user_id' => $users['pembeli']->id,
+                'label' => 'Rumah Utama',
+            ],
+            [
+                'nama_penerima' => 'Budi Santoso',
+                'telepon' => '081234567890',
+                'provinsi' => 'DI Yogyakarta',
+                'kota' => 'Kota Yogyakarta',
+                'kecamatan' => 'Danurejan',
+                'kode_pos' => '55213',
+                'alamat_jalan' => 'Jl. Malioboro No. 45 RT 02 / RW 04',
+                'patokan' => 'Depan Hotel Grand Malioboro',
+                'is_utama' => true,
+            ]
+        );
+
+        \App\Models\UserAddress::updateOrCreate(
+            [
+                'user_id' => $users['pembeli']->id,
+                'label' => 'Kantor Cabang',
+            ],
+            [
+                'nama_penerima' => 'Budi Santoso (Kantor)',
+                'telepon' => '081234567890',
+                'provinsi' => 'Jawa Barat',
+                'kota' => 'Kota Bandung',
+                'kecamatan' => 'Coblong',
+                'kode_pos' => '40132',
+                'alamat_jalan' => 'Jl. Ir. H. Juanda No. 102 (Dago)',
+                'patokan' => 'Gedung Wisma Dago Lt. 2',
+                'is_utama' => false,
+            ]
+        );
+
         // 2. Kategori (SPEC.md bagian 7: Batik dan Tekstil, Kerajinan, Kuliner)
         $categoriesData = [
             ['nama' => 'Batik dan Tekstil', 'slug' => 'batik-dan-tekstil'],

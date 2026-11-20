@@ -109,4 +109,14 @@ class User extends Authenticatable
     {
         return $this->hasMany(Order::class);
     }
+
+    public function addresses(): HasMany
+    {
+        return $this->hasMany(UserAddress::class)->orderByDesc('is_utama')->latest('id');
+    }
+
+    public function alamatUtama(): HasOne
+    {
+        return $this->hasOne(UserAddress::class)->where('is_utama', true);
+    }
 }

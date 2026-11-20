@@ -360,6 +360,8 @@ class TahapEmpatTest extends TestCase
         // 2. Dari dikemas ubah ke dikirim (berhasil)
         $responseShip = $this->actingAs($this->penjual1)->patch("/penjual/pesanan/{$order->id}/status", [
             'status' => 'dikirim',
+            'kurir' => 'JNE Express',
+            'no_resi' => 'JNE12345678',
         ]);
         $responseShip->assertSessionHas('success');
         $order->refresh();

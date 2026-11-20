@@ -6,11 +6,12 @@ use App\Models\CartItem;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\UserAddress;
+use App\Services\WilayahService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class InsufficientStockException extends \RuntimeException
 {
@@ -88,18 +89,34 @@ class CheckoutController extends Controller
             $subtotal += $item->product->harga * $item->qty;
         }
 
+        // Ambil buku alamat tersimpan pembeli
+        $addresses = $user->addresses;
+        $activeAddress = $user->alamatUtama ?? $addresses->first();
+        $provinsiList = WilayahService::getProvinsiList();
+
         $zonaList = config('daerah.zona', []);
         $subsidiPersen = (int) config('daerah.subsidi_persen', 50);
 
-        $defaultZona = array_key_first($zonaList) ?? 'Pulau Jawa';
-        $defaultOngkir = (int) ($zonaList[$defaultZona] ?? 20000);
-        $defaultSubsidi = (int) floor(($defaultOngkir * $subsidiPersen) / 100);
-        $defaultTotal = (int) ($subtotal + $defaultOngkir - $defaultSubsidi);
+        if ($activeAddress) {
+            $ongkirInfo = WilayahService::hitungBiayaKirim($activeAddress->provinsi);
+            $defaultZona = $ongkirInfo['zona'];
+            $defaultOngkir = $ongkirInfo['ongkir'];
+            $defaultSubsidi = $ongkirInfo['subsidi'];
+            $defaultTotal = (int) ($subtotal + $defaultOngkir - $defaultSubsidi);
+        } else {
+            $defaultZona = array_key_first($zonaList) ?? 'Pulau Jawa';
+            $defaultOngkir = (int) ($zonaList[$defaultZona] ?? 20000);
+            $defaultSubsidi = (int) floor(($defaultOngkir * $subsidiPersen) / 100);
+            $defaultTotal = (int) ($subtotal + $defaultOngkir - $defaultSubsidi);
+        }
 
         return view('checkout.index', compact(
             'user',
             'cartItems',
             'subtotal',
+            'addresses',
+            'activeAddress',
+            'provinsiList',
             'zonaList',
             'subsidiPersen',
             'defaultZona',
@@ -131,22 +148,50 @@ class CheckoutController extends Controller
 
         $zonaList = config('daerah.zona', []);
 
-        // 3. Validasi formulir pengiriman
-        $validated = $request->validate([
-            'nama_penerima' => ['required', 'string', 'max:255'],
-            'telepon' => ['required', 'string', 'max:20'],
-            'alamat' => ['required', 'string', 'max:1000'],
-            'zona_kirim' => ['required', 'string', Rule::in(array_keys($zonaList))],
-        ], [
-            'nama_penerima.required' => 'Nama penerima pesanan wajib diisi.',
-            'telepon.required' => 'Nomor telepon penerima wajib diisi.',
-            'alamat.required' => 'Alamat lengkap pengiriman wajib diisi.',
-            'zona_kirim.required' => 'Zona tujuan pengiriman wajib dipilih.',
-            'zona_kirim.in' => 'Zona pengiriman yang dipilih tidak valid.',
-        ]);
+        // 3. Resolusi alamat: Apakah menggunakan address_id tersimpan atau input langsung?
+        if ($request->filled('address_id')) {
+            $address = $user->addresses()->findOrFail($request->address_id);
+            $namaPenerima = $address->nama_penerima;
+            $telepon = $address->telepon;
+            $alamatLengkap = $address->alamat_lengkap;
+            $provinsiTujuan = $address->provinsi;
+            $zonaKirim = WilayahService::getZonaByProvinsi($address->provinsi);
+        } else {
+            // Validasi formulir pengiriman (kompatibilitas dengan tes lama & form manual)
+            $rules = [
+                'nama_penerima' => ['required', 'string', 'max:255'],
+                'telepon' => ['required', 'string', 'max:20'],
+                'alamat' => ['required', 'string', 'max:1000'],
+            ];
+
+            if ($request->filled('zona_kirim')) {
+                $rules['zona_kirim'] = ['required', 'string'];
+            }
+
+            $validated = $request->validate($rules, [
+                'nama_penerima.required' => 'Nama penerima pesanan wajib diisi.',
+                'telepon.required' => 'Nomor telepon penerima wajib diisi.',
+                'alamat.required' => 'Alamat lengkap pengiriman wajib diisi.',
+            ]);
+
+            $namaPenerima = $validated['nama_penerima'];
+            $telepon = $validated['telepon'];
+            $alamatLengkap = $validated['alamat'];
+
+            if ($request->filled('provinsi')) {
+                $provinsiTujuan = $request->provinsi;
+                $zonaKirim = WilayahService::getZonaByProvinsi($request->provinsi);
+            } elseif ($request->filled('zona_kirim') && isset($zonaList[$request->zona_kirim])) {
+                $zonaKirim = $request->zona_kirim;
+                $provinsiTujuan = null;
+            } else {
+                $zonaKirim = 'Pulau Jawa';
+                $provinsiTujuan = 'DI Yogyakarta';
+            }
+        }
 
         try {
-            $order = DB::transaction(function () use ($user, $validated, $zonaList) {
+            $order = DB::transaction(function () use ($user, $namaPenerima, $telepon, $alamatLengkap, $zonaKirim, $provinsiTujuan, $zonaList) {
                 // Ambil item keranjang dengan lock
                 $cartItems = CartItem::where('user_id', $user->id)->get();
 
@@ -189,31 +234,34 @@ class CheckoutController extends Controller
                 }
 
                 // Hitung ulang ongkos kirim dan subsidi secara ketat di server
-                $ongkir = (int) $zonaList[$validated['zona_kirim']];
+                $ongkir = (int) ($zonaList[$zonaKirim] ?? 20000);
                 $subsidiPersen = (int) config('daerah.subsidi_persen', 50);
                 $subsidi = (int) floor(($ongkir * $subsidiPersen) / 100);
                 $total = (int) ($subtotal + $ongkir - $subsidi);
 
-                // Pembuatan kode pesanan unik PJ-YYYYMMDD-XXXX dengan pengulangan jika terjadi bentrok
+                // Pembuatan kode pesanan unik PJ-YYYYMMDD-XXXX
                 $today = now()->format('Ymd');
                 do {
                     $random = strtoupper(Str::random(4));
                     $kode = "PJ-{$today}-{$random}";
                 } while (Order::where('kode', $kode)->exists());
 
-                // Simpan data order
+                // Simpan data order dengan payment_token & batas_bayar_pada (+24 jam)
                 $order = Order::create([
                     'kode' => $kode,
                     'user_id' => $user->id,
-                    'nama_penerima' => $validated['nama_penerima'],
-                    'telepon' => $validated['telepon'],
-                    'alamat' => $validated['alamat'],
-                    'zona_kirim' => $validated['zona_kirim'],
+                    'nama_penerima' => $namaPenerima,
+                    'telepon' => $telepon,
+                    'alamat' => $alamatLengkap,
+                    'zona_kirim' => $zonaKirim,
+                    'provinsi_tujuan' => $provinsiTujuan,
                     'subtotal' => $subtotal,
                     'ongkir' => $ongkir,
                     'subsidi_ongkir' => $subsidi,
                     'total' => $total,
                     'status' => 'menunggu_bayar',
+                    'payment_token' => Str::random(32),
+                    'batas_bayar_pada' => now()->addDay(),
                     'dibayar_pada' => null,
                 ]);
 
@@ -238,7 +286,7 @@ class CheckoutController extends Controller
             });
 
             return redirect()->route('pesanan.show', $order->kode)
-                ->with('success', 'Pesanan Anda berhasil dibuat! Silakan lanjutkan ke pembayaran simulasi.');
+                ->with('success', 'Pesanan Anda berhasil dibuat! Silakan lanjutkan ke pembayaran QRIS simulasi.');
 
         } catch (InsufficientStockException $e) {
             // Perbarui keranjang di luar transaksi yang di-rollback

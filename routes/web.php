@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AddressController;
 use App\Http\Controllers\Admin\DashboardController as AdminDashboardController;
 use App\Http\Controllers\Admin\KategoriController as AdminKategoriController;
 use App\Http\Controllers\Admin\PesananController as AdminPesananController;
@@ -14,6 +15,7 @@ use App\Http\Controllers\Penjual\ProdukController as PenjualProdukController;
 use App\Http\Controllers\Penjual\ProfilController as PenjualProfilController;
 use App\Http\Controllers\PesananController;
 use App\Http\Controllers\ProdukController;
+use App\Http\Controllers\QrisPaymentController;
 use App\Http\Controllers\Super\DaerahController as SuperDaerahController;
 use App\Http\Controllers\Super\DashboardController as SuperDashboardController;
 use App\Http\Controllers\Super\PenggunaController as SuperPenggunaController;
@@ -61,11 +63,30 @@ Route::delete('/keranjang/{productId}', [CartController::class, 'destroy'])->nam
 Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout');
 Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 
-// Riwayat & Detail Pesanan (Khusus Pengguna Login)
+// Simulasi Pembayaran QRIS Lintas Perangkat (Publik via HP / Scan Kamera)
+Route::get('/bayar-qris/{kode}/{token}', [QrisPaymentController::class, 'show'])->name('qris.bayar');
+Route::post('/bayar-qris/{kode}/{token}', [QrisPaymentController::class, 'bayar'])->name('qris.bayar.post');
+
+// Polling Status Pesanan Real-time (JSON untuk laptop tanpa refresh)
+Route::get('/pesanan/{kode}/status', [PesananController::class, 'status'])->name('pesanan.status');
+
+// Buku Alamat, Riwayat & Detail Pesanan (Khusus Pengguna Login)
 Route::middleware('auth')->group(function () {
+    // Pengelolaan Alamat Pengiriman Pembeli
+    Route::get('/alamat', [AddressController::class, 'index'])->name('alamat.index');
+    Route::post('/alamat', [AddressController::class, 'store'])->name('alamat.store');
+    Route::put('/alamat/{id}', [AddressController::class, 'update'])->name('alamat.update');
+    Route::patch('/alamat/{id}/utama', [AddressController::class, 'setUtama'])->name('alamat.utama');
+    Route::delete('/alamat/{id}', [AddressController::class, 'destroy'])->name('alamat.destroy');
+    Route::get('/api/wilayah/kota', [AddressController::class, 'getKota'])->name('wilayah.kota');
+    Route::get('/api/wilayah/ongkir', [AddressController::class, 'hitungOngkir'])->name('wilayah.ongkir');
+
+    // Riwayat & Aksi Siklus Pesanan Pembeli
     Route::get('/pesanan', [PesananController::class, 'index'])->name('pesanan.index');
     Route::get('/pesanan/{kode}', [PesananController::class, 'show'])->name('pesanan.show');
     Route::post('/pesanan/{kode}/bayar', [PesananController::class, 'bayar'])->name('pesanan.bayar');
+    Route::post('/pesanan/{kode}/batal', [PesananController::class, 'batal'])->name('pesanan.batal');
+    Route::post('/pesanan/{kode}/terima', [PesananController::class, 'terima'])->name('pesanan.terima');
 });
 
 // Halaman Informasi Kemitraan UMKM (Statis)
@@ -95,10 +116,11 @@ Route::middleware(['auth', 'role:penjual'])->prefix('penjual')->name('penjual.')
     Route::put('/produk/{id}', [PenjualProdukController::class, 'update'])->name('produk.update');
     Route::delete('/produk/{id}', [PenjualProdukController::class, 'destroy'])->name('produk.destroy');
 
-    // Pesanan Masuk & Pengelolaan Status
+    // Pesanan Masuk, Pengelolaan Status, & Pembatalan Penjual
     Route::get('/pesanan', [PenjualPesananController::class, 'index'])->name('pesanan.index');
     Route::get('/pesanan/{id}', [PenjualPesananController::class, 'show'])->name('pesanan.show');
     Route::patch('/pesanan/{id}/status', [PenjualPesananController::class, 'updateStatus'])->name('pesanan.update-status');
+    Route::post('/pesanan/{id}/batal', [PenjualPesananController::class, 'batal'])->name('pesanan.batal');
 
     // Pengelolaan Profil UMKM
     Route::get('/profil', [PenjualProfilController::class, 'index'])->name('profil.index');
